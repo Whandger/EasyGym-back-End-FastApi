@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+.env
+.git
+.gitignore
+README.md
+LICENSE
+Dockerfile
+.dockerignore

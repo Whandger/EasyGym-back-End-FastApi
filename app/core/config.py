@@ -5,7 +5,7 @@ class Settings:
     PROJECT_NAME: str = "EasyGym API"
 
     # Banco de dados (SQLite por padrão, troque via env DATABASE_URL para Postgres/MySQL etc.)
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./easygym.db")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./data/easygym.db")
 
     # JWT
     SECRET_KEY: str = os.getenv("SECRET_KEY", "CHANGE_ME_EM_PRODUCAO_super_secreto")

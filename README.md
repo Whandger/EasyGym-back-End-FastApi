@@ -80,3 +80,21 @@ Para produção, troque:
 - `SECRET_KEY` por um valor aleatório forte
 - `DATABASE_URL` para Postgres (ex: Railway, Render, Supabase)
 - adicione a URL do seu frontend em produção em `CORS_ORIGINS` (`app/core/config.py`)
+
+markdown
+## 🐳 Rodando com Docker (backend)
+
+### Pré‑requisitos
+- Docker e Docker Compose instalados.
+
+### 1. Apenas o backend
+Na pasta `EasyGym-back-End-FastApi/`, execute:
+
+```bash
+docker-compose up -d
+A API estará em http://localhost:8000/docs. O banco SQLite será persistido em um volume.
+
+Para parar:
+
+bash
+docker-compose down
