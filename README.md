@@ -81,20 +81,54 @@ Para produção, troque:
 - `DATABASE_URL` para Postgres (ex: Railway, Render, Supabase)
 - adicione a URL do seu frontend em produção em `CORS_ORIGINS` (`app/core/config.py`)
 
-markdown
-## 🐳 Rodando com Docker (backend)
+## 🐳 Executando com Docker Compose
 
-### Pré‑requisitos
-- Docker e Docker Compose instalados.
+Também é possível executar toda a aplicação (**frontend + backend**) utilizando **Docker Compose**.
 
-### 1. Apenas o backend
-Na pasta `EasyGym-back-End-FastApi/`, execute:
+### Pré-requisitos
+
+- Docker
+- Docker Compose
+- Os repositórios abaixo clonados na mesma pasta:
+
+```
+Projetos/
+├── EasyGym-back-End-FastApi/
+└── EasyGym-front-End-Vite/
+```
+
+### 1. Criar o arquivo `docker-compose.yml`
+
+Na pasta que contém os dois projetos, copie o arquivo de exemplo:
 
 ```bash
-docker-compose up -d
-A API estará em http://localhost:8000/docs. O banco SQLite será persistido em um volume.
+cp EasyGym-back-End-FastApi/docker-compose.example.yml docker-compose.yml
+```
 
-Para parar:
+### 2. Iniciar a aplicação
 
-bash
-docker-compose down
+```bash
+docker compose up -d
+```
+
+> **Observação:** Em versões mais antigas do Docker, utilize `docker-compose up -d`.
+
+### 3. Acessar a aplicação
+
+| Serviço | URL |
+|---------|-----|
+| 🌐 Frontend | http://localhost |
+| ⚙️ API | http://localhost:8000 |
+| 📚 Swagger | http://localhost:8000/docs |
+
+### 4. Encerrar os containers
+
+```bash
+docker compose down
+```
+
+---
+
+### 📄 Arquivo de exemplo
+
+O arquivo `docker-compose.example.yml` está disponível na raiz do repositório do backend e contém toda a configuração necessária para executar o frontend e o backend em uma única rede Docker.

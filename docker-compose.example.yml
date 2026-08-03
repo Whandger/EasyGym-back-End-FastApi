@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: ./EasyGym-back-End-FastApi
+      dockerfile: Dockerfile
+    container_name: easygym-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/easygym.db
+      - SECRET_KEY=${SECRET_KEY:-your-secret-key-change-in-production}
+    volumes:
+      - ./EasyGym-back-End-FastApi:/app
+      - sqlite_data:/app/data
+    networks:
+      - easygym-network
+
+  frontend:
+    build:
+      context: ./EasyGym-front-End-Vite
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api   # <-- AQUI: sintaxe correta, sem hífen
+    container_name: easygym-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - easygym-network
+
+networks:
+  easygym-network:
+    driver: bridge
+
+volumes:
+  sqlite_data:
