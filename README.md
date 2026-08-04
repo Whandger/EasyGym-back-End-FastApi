@@ -132,3 +132,5 @@ docker compose down
 ### 📄 Arquivo de exemplo
 
 O arquivo `docker-compose.example.yml` está disponível na raiz do repositório do backend e contém toda a configuração necessária para executar o frontend e o backend em uma única rede Docker.
+
+> **Dica:** Se estiver usando o `docker-compose.yml` unificado (com PostgreSQL), crie um arquivo `.env` na mesma pasta com as variáveis `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` e `SECRET_KEY`. Consulte o `docker-compose.yml` para ver os valores esperados.
