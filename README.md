@@ -83,35 +83,40 @@ Para produção, troque:
 
 ## 🐳 Executando com Docker Compose
 
-Também é possível executar toda a aplicação (**frontend + backend**) utilizando **Docker Compose**.
+O `docker-compose.yml` deste repositório sobe **Postgres + backend** (e opcionalmente o frontend) já configurados juntos.
 
 ### Pré-requisitos
 
-- Docker
-- Docker Compose
-- Os repositórios abaixo clonados na mesma pasta:
+- Docker e Docker Compose, com o Docker Desktop **rodando**
+- Para subir o frontend junto, clone os dois repositórios lado a lado:
 
 ```
 Projetos/
-├── EasyGym-back-End-FastApi/
+├── EasyGym-back-End-FastApi/   ← rode os comandos daqui de dentro
 └── EasyGym-front-End-Vite/
 ```
 
-### 1. Criar o arquivo `docker-compose.yml`
+### 1. Configurar variáveis de ambiente
 
-Na pasta que contém os dois projetos, copie o arquivo de exemplo:
+Dentro da pasta `EasyGym-back-End-FastApi/`:
 
 ```bash
-cp EasyGym-back-End-FastApi/docker-compose.example.yml docker-compose.yml
+cp .env.example .env
 ```
+
+Edite o `.env` e defina pelo menos `SECRET_KEY` e `POSTGRES_PASSWORD` com valores reais.
 
 ### 2. Iniciar a aplicação
 
+Ainda de dentro de `EasyGym-back-End-FastApi/`:
+
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-> **Observação:** Em versões mais antigas do Docker, utilize `docker-compose up -d`.
+> **Observação:** Em versões mais antigas do Docker, utilize `docker-compose up -d --build`.
+
+Isso sobe três serviços: `db` (Postgres), `backend` (a API) e `frontend` (se o repo do frontend estiver clonado em `../EasyGym-front-End-Vite`, conforme a estrutura acima). Se você não tiver o frontend clonado ainda, comente o serviço `frontend` no `docker-compose.yml` ou rode só `docker compose up -d db backend`.
 
 ### 3. Acessar a aplicação
 
@@ -120,6 +125,7 @@ docker compose up -d
 | 🌐 Frontend | http://localhost |
 | ⚙️ API | http://localhost:8000 |
 | 📚 Swagger | http://localhost:8000/docs |
+| 🐘 Postgres | localhost:5432 |
 
 ### 4. Encerrar os containers
 
@@ -127,10 +133,4 @@ docker compose up -d
 docker compose down
 ```
 
----
-
-### 📄 Arquivo de exemplo
-
-O arquivo `docker-compose.example.yml` está disponível na raiz do repositório do backend e contém toda a configuração necessária para executar o frontend e o backend em uma única rede Docker.
-
-> **Dica:** Se estiver usando o `docker-compose.yml` unificado (com PostgreSQL), crie um arquivo `.env` na mesma pasta com as variáveis `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` e `SECRET_KEY`. Consulte o `docker-compose.yml` para ver os valores esperados.
+Para apagar também os dados do Postgres: `docker compose down -v`.
