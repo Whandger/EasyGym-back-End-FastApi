@@ -1,17 +1,47 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: easygym-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-easygym}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-easygym}
+      POSTGRES_DB: ${POSTGRES_DB:-easygym}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-easygym}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - easygym-network
+
   backend:
     build:
       context: ./EasyGym-back-End-FastApi
       dockerfile: Dockerfile
     container_name: easygym-backend
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=sqlite:///./data/easygym.db
-      - SECRET_KEY=${SECRET_KEY:-your-secret-key-change-in-production}
+      POSTGRES_USER: ${POSTGRES_USER:-easygym}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-easygym}
+      POSTGRES_DB: ${POSTGRES_DB:-easygym}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY no .env}
+      ACCESS_TOKEN_EXPIRE_HOURS: ${ACCESS_TOKEN_EXPIRE_HOURS:-24}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost}
     volumes:
       - ./EasyGym-back-End-FastApi:/app
-      - sqlite_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - easygym-network
 
@@ -20,8 +50,9 @@ services:
       context: ./EasyGym-front-End-Vite
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: /api   # <-- AQUI: sintaxe correta, sem hífen
+        VITE_API_URL: /api
     container_name: easygym-frontend
+    restart: unless-stopped
     ports:
       - "80:80"
     depends_on:
@@ -34,4 +65,4 @@ networks:
     driver: bridge
 
 volumes:
-  sqlite_data:
+  postgres_data:
