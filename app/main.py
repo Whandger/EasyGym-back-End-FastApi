@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.db.database import Base, engine
 from app.api.routes import auth, account, trainings, history, exercises
+from app.api.routes import ai
 
 # Cria as tabelas no banco caso ainda não existam.
 Base.metadata.create_all(bind=engine)
@@ -23,6 +24,7 @@ app.include_router(account.router)
 app.include_router(trainings.router)
 app.include_router(history.router)
 app.include_router(exercises.router)
+app.include_router(ai.router)
 
 
 @app.get("/")

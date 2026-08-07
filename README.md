@@ -2,7 +2,15 @@
 
 Backend para o **EasyGym** (MVP da disciplina de Desenvolvimento Web da PUC-Rio), pensado para substituir o `localStorage` do frontend por uma API real, mantendo o mesmo formato de dados já usado no front (`nomeExercicio`, `jsonId`, `serie`, `repeticoes`, etc.).
 
-## Stack
+## 🏗️ Arquitetura da Aplicação
+
+```mermaid
+graph LR
+    A[Usuário] --> B[Frontend - React/Vite]
+    B -->|HTTP + JWT| C[API - FastAPI]
+    C --> D[(PostgreSQL/SQLite)]
+    C -->|JSON| B
+    B -->|renderiza| A
 
 - FastAPI + Uvicorn
 - SQLAlchemy + SQLite (troque para Postgres/MySQL via `DATABASE_URL`)
