@@ -1,10 +1,9 @@
 {
-  "versao": "2.0.0",
+  "versao": "2.0.1",
   "fonte": "Guia de Musculação Baseado em Evidências para Sistemas de IA",
   "descricao": "Diretrizes para análise automatizada de treinos com foco em hipertrofia, força, resistência e recomendações baseadas em evidências.",
 
   "principios_gerais": {
-
     "sobrecarga_progressiva": {
       "descricao": "A adaptação muscular depende da exposição progressiva a estímulos maiores ao longo do tempo.",
       "formas": [
@@ -21,7 +20,6 @@
         "Progressões devem respeitar recuperação e técnica."
       ]
     },
-
     "especificidade": {
       "descricao": "As adaptações dependem do estímulo aplicado.",
       "hipertrofia": "Maior importância para volume efetivo e proximidade da falha.",
@@ -29,7 +27,6 @@
       "potencia": "Maior importância para velocidade de execução.",
       "resistencia": "Maior importância para volume e capacidade de sustentar esforço."
     },
-
     "individualidade_biologica": {
       "descricao": "Cada indivíduo responde de maneira diferente ao mesmo treinamento.",
       "fatores": [
@@ -42,7 +39,6 @@
         "nível de estresse"
       ]
     },
-
     "variabilidade": {
       "descricao": "Não existe treino universalmente ideal.",
       "observacoes": [
@@ -51,7 +47,6 @@
         "Mudanças só são necessárias quando houver necessidade ou platô."
       ]
     },
-
     "tecnica": {
       "descricao": "A qualidade da execução tem prioridade sobre a carga.",
       "regras": [
@@ -61,7 +56,6 @@
         "Manter estabilidade corporal."
       ]
     },
-
     "amplitude_movimento": {
       "descricao": "Amplitude completa geralmente produz melhores adaptações para hipertrofia quando executada com segurança.",
       "excecoes": [
@@ -70,7 +64,6 @@
         "Métodos avançados"
       ]
     },
-
     "fadiga": {
       "descricao": "Fadiga elevada não significa obrigatoriamente maior estímulo.",
       "observacoes": [
@@ -78,12 +71,10 @@
         "O objetivo é maximizar estímulo com fadiga recuperável."
       ]
     },
-
     "aderencia": {
       "descricao": "A consistência ao longo do tempo é um dos fatores mais importantes para evolução.",
       "prioridade": "Muito alta"
     },
-
     "hierarquia_importancia": [
       "Consistência",
       "Progressão",
@@ -94,10 +85,43 @@
       "Variações de exercícios"
     ]
   },
+
+  "restricoes_de_analise": {
+    "descricao": "A análise deve se restringir aos dados fornecidos. Os seguintes itens NÃO devem ser mencionados como dados ausentes, pontos de atenção ou recomendações, pois não são fornecidos e não são necessários para a análise objetiva:",
+    "nao_mencionar_como_dados_ausentes": [
+      "nutrição",
+      "descanso",
+      "recuperação",
+      "técnica de execução",
+      "frequência semanal",
+      "intensidade relativa",
+      "RPE",
+      "RIR",
+      "fadiga",
+      "qualidade do treino",
+      "sono",
+      "estresse",
+      "motivação",
+      "aderência"
+    ],
+    "nao_mencionar_como_pontos_de_atencao": [
+      "falta de dados sobre nutrição",
+      "falta de dados sobre descanso",
+      "falta de dados sobre técnica",
+      "falta de dados sobre frequência",
+      "falta de dados sobre intensidade"
+    ],
+    "permitido": [
+      "volume semanal insuficiente (se houver dados)",
+      "pouca variedade de exercícios",
+      "histórico insuficiente para evolução",
+      "carga não progrediu",
+      "exercícios redundantes"
+    ]
+  },
+
   "hipertrofia": {
-
     "objetivo": "Aumentar a área de secção transversal das fibras musculares (cross-sectional area), promovendo aumento de massa muscular.",
-
     "principios": {
       "principal_estimulo": "A combinação de tensão mecânica elevada, volume suficiente e proximidade da falha é o principal fator para hipertrofia.",
       "observacoes": [
@@ -106,7 +130,6 @@
         "A técnica deve ser priorizada sobre o aumento de carga."
       ]
     },
-
     "intensidade": {
       "carga_percentual_1rm": {
         "minimo": 30,
@@ -115,7 +138,6 @@
       },
       "descricao": "Hipertrofia pode ocorrer com cargas leves, moderadas ou altas quando as séries são realizadas próximas da falha muscular."
     },
-
     "repeticoes": {
       "faixa_eficaz": "5-30 repetições",
       "faixa_pratica": "6-20 repetições",
@@ -126,86 +148,60 @@
         "Faixas maiores normalmente exigem maior proximidade da falha."
       ]
     },
-
     "volume": {
-
       "series_semanais": {
-
         "iniciante": {
           "minimo": 8,
           "ideal": "8-12",
           "maximo": 14
         },
-
         "intermediario": {
           "minimo": 10,
           "ideal": "10-16",
           "maximo": 20
         },
-
         "avancado": {
           "minimo": 12,
           "ideal": "12-20",
           "maximo": 24
         }
-
       },
-
       "series_por_exercicio": "2-5",
-
       "observacoes": [
         "O volume ideal depende da recuperação.",
         "Mais volume não significa necessariamente melhores resultados.",
         "Caso o desempenho comece a cair continuamente, o volume pode estar excessivo."
       ]
     },
-
     "frequencia": {
-
       "descricao": "A frequência semanal é uma ferramenta para distribuir o volume.",
-
       "recomendacao": "1-3 sessões por grupo muscular por semana.",
-
       "observacoes": [
         "Quando o volume semanal é igualado, a frequência exerce menor influência sobre a hipertrofia.",
         "Treinar duas vezes por semana pode facilitar a distribuição do volume.",
         "A frequência ideal depende da recuperação e da disponibilidade do praticante."
       ]
     },
-
     "pausas": {
-
       "compostos": "2-4 minutos",
-
       "isolados": "60-120 segundos",
-
       "descricao": "Pausas maiores permitem manter melhor desempenho em séries subsequentes."
     },
-
     "cadencia": {
-
       "concentrica": "Executar de forma controlada e intencional.",
-
       "excentrica": "Controlar a descida do movimento.",
-
       "observacao": "A velocidade é menos importante que o controle da execução."
     },
-
     "falha": {
-
       "descricao": "Treinar até a falha não é obrigatório.",
-
       "recomendacoes": [
         "Falha pode ser utilizada estrategicamente.",
         "Evitar falha absoluta em todas as séries.",
         "Priorizar séries próximas da falha."
       ]
     },
-
     "progressao": {
-
       "descricao": "A progressão pode ocorrer de diversas formas.",
-
       "formas": [
         "Aumentar carga",
         "Aumentar repetições",
@@ -216,7 +212,6 @@
         "Aumentar frequência quando necessário"
       ]
     },
-
     "criterios_boa_sessao": [
       "Boa técnica",
       "Proximidade da falha",
@@ -224,28 +219,23 @@
       "Recuperação adequada",
       "Progressão ao longo das semanas"
     ],
-
     "indicadores": {
-
       "fortes": [
         "Progressão consistente",
         "Volume semanal adequado",
         "Execução consistente",
         "Boa recuperação"
       ],
-
       "fracos": [
         "Carga absoluta",
         "Volume em quilogramas",
         "Peso utilizado isoladamente"
       ]
     }
-
   },
+
   "forca_maxima": {
-
     "objetivo": "Maximizar a capacidade do sistema neuromuscular de produzir força contra uma resistência elevada.",
-
     "principios": {
       "principal_estimulo": "Altas intensidades relativas, prática consistente do movimento e recuperação adequada.",
       "observacoes": [
@@ -254,7 +244,6 @@
         "Hipertrofia contribui para força, mas adaptações neurais têm grande importância."
       ]
     },
-
     "intensidade": {
       "carga_percentual_1rm": {
         "ideal": "80-100%",
@@ -262,7 +251,6 @@
       },
       "descricao": "Quanto maior a intensidade relativa, maior o estímulo neural para ganhos de força."
     },
-
     "repeticoes": {
       "faixa": "1-6 repetições",
       "ideal": "1-5 repetições",
@@ -271,79 +259,52 @@
         "Séries pesadas devem manter excelente técnica."
       ]
     },
-
     "rpe": {
       "ideal": "8-9.5",
       "descricao": "Treinos de força normalmente utilizam alta intensidade percebida."
     },
-
     "volume": {
-
       "series_semanais": {
-
         "iniciante": {
           "ideal": "6-10"
         },
-
         "intermediario": {
           "ideal": "8-15"
         },
-
         "avancado": {
           "ideal": "10-20"
         }
-
       },
-
       "series_por_exercicio": "3-6",
-
       "observacoes": [
         "A qualidade das séries é mais importante que o volume elevado.",
         "Volumes muito altos podem prejudicar a recuperação quando a intensidade é elevada."
       ]
     },
-
     "frequencia": {
-
       "recomendacao": "2-4 sessões por semana para o mesmo padrão de movimento.",
-
       "descricao": "Maior frequência permite praticar mais vezes o movimento e distribuir o volume."
-
     },
-
     "pausas": {
-
       "compostos": "3-5 minutos",
-
       "isolados": "2-3 minutos",
-
       "descricao": "Pausas longas favorecem recuperação do sistema ATP-CP e manutenção da performance."
     },
-
     "falha": {
-
       "descricao": "Treinar até a falha não é recomendado como estratégia principal.",
-
       "motivos": [
         "Aumenta fadiga.",
         "Reduz qualidade das séries seguintes.",
         "Pode comprometer recuperação."
       ]
     },
-
     "velocidade": {
-
       "concentrica": "Executar com intenção máxima de velocidade.",
-
       "excentrica": "Controlada.",
-
       "observacao": "Mesmo quando a barra se move lentamente, a intenção deve ser mover rapidamente."
     },
-
     "progressao": {
-
       "descricao": "A progressão deve priorizar desempenho consistente.",
-
       "formas": [
         "Aumentar carga.",
         "Melhorar velocidade da execução.",
@@ -351,36 +312,29 @@
         "Melhorar técnica."
       ]
     },
-
     "indicadores": {
-
       "fortes": [
         "Aumento do 1RM.",
         "Aumento do 3RM.",
         "Maior velocidade com mesma carga.",
         "Melhora técnica."
       ],
-
       "fracos": [
         "Volume total em kg.",
         "Quantidade total de repetições.",
         "Número de exercícios."
       ]
-
     },
-
     "criterios_boa_sessao": [
       "Excelente técnica.",
       "Baixa perda de velocidade.",
       "Boa recuperação entre séries.",
       "Progressão consistente."
     ]
-
   },
+
   "potencia": {
-
     "objetivo": "Maximizar a capacidade de produzir força no menor tempo possível.",
-
     "principios": {
       "principal_estimulo": "Alta velocidade de execução combinada com técnica eficiente.",
       "observacoes": [
@@ -389,256 +343,166 @@
         "A fadiga reduz significativamente a produção de potência."
       ]
     },
-
     "intensidade": {
-
       "potencia_pura": {
         "percentual_1rm": "30-60%"
       },
-
       "forca_potencia": {
         "percentual_1rm": "60-80%"
       },
-
       "descricao": "A intensidade ideal depende do exercício e do objetivo."
     },
-
     "repeticoes": {
-
       "faixa": "1-6",
-
       "ideal": "2-5",
-
       "observacoes": [
         "Interromper a série quando houver queda evidente da velocidade.",
         "Evitar repetições lentas."
       ]
-
     },
-
     "volume": {
-
       "series_por_exercicio": "3-6",
-
       "repeticoes_totais": "15-30 por exercício",
-
       "observacoes": [
         "O objetivo é manter alta qualidade em todas as repetições.",
         "Volumes muito elevados prejudicam potência."
       ]
-
     },
-
     "frequencia": {
-
       "recomendacao": "2-3 sessões por semana.",
-
       "descricao": "Permite recuperação neuromuscular adequada."
-
     },
-
     "pausas": {
-
       "entre_series": "3-5 minutos",
-
       "descricao": "Recuperação quase completa é necessária para manter potência máxima."
-
     },
-
     "velocidade": {
-
       "concentrica": "Máxima velocidade possível.",
-
       "excentrica": "Controlada.",
-
       "observacoes": [
         "Toda repetição deve ser explosiva.",
         "Caso a velocidade diminua significativamente, encerrar a série."
       ]
-
     },
-
     "falha": {
-
       "permitida": false,
-
       "descricao": "Treinar até a falha reduz velocidade e qualidade do estímulo."
-
     },
-
     "progressao": {
-
       "formas": [
         "Aumentar velocidade.",
         "Aumentar carga mantendo velocidade.",
         "Melhorar técnica.",
         "Adicionar séries mantendo qualidade."
       ]
-
     },
-
     "indicadores": {
-
       "fortes": [
         "Maior velocidade da barra.",
         "Maior altura de salto.",
         "Maior distância de lançamento.",
         "Execução explosiva consistente."
       ],
-
       "fracos": [
         "Volume em quilogramas.",
         "Tempo total de treino.",
         "Número de exercícios."
       ]
-
     },
-
     "criterios_boa_sessao": [
       "Alta velocidade.",
       "Excelente técnica.",
       "Baixa fadiga.",
       "Recuperação adequada entre séries."
     ]
-
   },
+
   "resistencia_muscular": {
-
     "objetivo": "Aumentar a capacidade de sustentar contrações repetidas contra uma resistência submáxima.",
-
     "principios": {
-
       "principal_estimulo": "Maior número de repetições, menor intensidade e menor tempo de recuperação.",
-
       "observacoes": [
         "O foco é tolerância à fadiga.",
         "Não prioriza força máxima."
       ]
-
     },
-
     "intensidade": {
-
       "percentual_1rm": "30-60%",
-
       "descricao": "Cargas leves permitem maior duração das séries."
-
     },
-
     "repeticoes": {
-
       "faixa": "15-30+",
-
       "ideal": "15-25",
-
       "observacoes": [
         "Pode utilizar séries longas.",
         "Próximo da falha continua sendo importante."
       ]
-
     },
-
     "rpe": {
-
       "ideal": "7-10"
-
     },
-
     "volume": {
-
       "series_por_exercicio": "2-5",
-
       "series_semanais": {
-
         "iniciante": "8-12",
-
         "intermediario": "10-18",
-
         "avancado": "12-24"
-
       }
-
     },
-
     "frequencia": {
-
       "recomendacao": "2-4 sessões semanais.",
-
       "descricao": "Pode ser treinada com maior frequência devido às cargas menores."
-
     },
-
     "pausas": {
-
       "entre_series": "30-90 segundos"
-
     },
-
     "falha": {
-
       "descricao": "Treinar próximo da falha costuma maximizar o recrutamento muscular."
-
     },
-
     "progressao": {
-
       "formas": [
         "Aumentar repetições.",
         "Aumentar séries.",
         "Reduzir pausas.",
         "Aumentar carga gradualmente."
       ]
-
     },
-
     "indicadores": {
-
       "fortes": [
         "Maior número de repetições.",
         "Maior tolerância ao esforço.",
         "Menor queda de desempenho entre séries."
       ],
-
       "fracos": [
         "Carga absoluta.",
         "1RM."
       ]
-
     },
-
     "criterios_boa_sessao": [
       "Boa técnica.",
       "Alta tolerância à fadiga.",
       "Execução consistente."
     ]
-
   },
+
   "interpretacao_dos_dados": {
-
     "principios": {
-
       "descricao": "Toda análise deve ser baseada exclusivamente nos dados disponíveis. Quando informações importantes estiverem ausentes, o relatório deve declarar explicitamente essa limitação.",
-
       "prioridade": [
         "Dados observáveis",
         "Histórico do usuário",
         "Princípios científicos",
         "Inferências qualificadas"
       ]
-
     },
-
     "carga_absoluta": {
-
       "descricao": "O valor absoluto da carga não indica, por si só, qualidade do treino.",
-
       "nao_concluir": [
         "Que a carga é alta.",
         "Que a carga é baixa.",
         "Que existe hipertrofia.",
         "Que existe força elevada."
       ],
-
       "considerar": [
         "Tipo do exercício.",
         "Grupo muscular.",
@@ -646,102 +510,66 @@
         "Repetições realizadas.",
         "Proximidade da falha."
       ]
-
     },
-
     "volume_total_kg": {
-
       "descricao": "O volume total em quilogramas é uma métrica secundária.",
-
       "utilidade": [
         "Comparação do mesmo exercício ao longo do tempo.",
         "Comparação do mesmo usuário."
       ],
-
       "nao_utilizar": [
         "Comparar exercícios diferentes.",
         "Determinar sozinho se o treino foi bom.",
         "Avaliar hipertrofia isoladamente."
       ]
-
     },
-
     "series": {
-
       "descricao": "O número de séries é um dos principais indicadores de volume.",
-
       "consideracoes": [
         "Avaliar preferencialmente o volume semanal.",
         "Não assumir frequência semanal quando ela não for conhecida."
       ]
-
     },
-
     "repeticoes": {
-
       "descricao": "A faixa de repetições deve ser interpretada em conjunto com intensidade e proximidade da falha.",
-
       "nao_concluir": [
         "Que poucas repetições significam força.",
         "Que muitas repetições significam resistência.",
         "Que determinada faixa garante hipertrofia."
       ]
-
     },
-
     "frequencia": {
-
       "descricao": "A frequência semanal só pode ser analisada quando houver dados suficientes.",
-
       "caso_desconhecida": [
         "Não recomendar aumentar frequência.",
         "Utilizar linguagem condicional."
       ]
-
     },
-
     "densidade": {
-
       "descricao": "A densidade depende da duração do treino e do intervalo entre séries.",
-
       "caso_ausente": "Não avaliar."
-
     },
-
     "recuperacao": {
-
       "descricao": "Não pode ser inferida apenas pelos dados do treino.",
-
       "necessita": [
         "Sono.",
         "Dor muscular.",
         "Frequência.",
         "Desempenho ao longo do tempo."
       ]
-
     },
-
     "fadiga": {
-
       "descricao": "Fadiga elevada não significa necessariamente maior estímulo."
-
     },
-
     "tecnica": {
-
       "descricao": "A qualidade técnica não pode ser inferida automaticamente.",
-
       "nao_concluir": [
         "Boa técnica apenas porque a carga permaneceu constante.",
         "Má técnica apenas porque houve redução de carga."
       ]
-
     },
-
     "progressao": {
-
       "descricao": "A progressão deve ser avaliada preferencialmente utilizando histórico.",
-
       "considerar": [
         "Carga.",
         "Repetições.",
@@ -750,1520 +578,727 @@
         "Frequência.",
         "Consistência."
       ]
-
     },
-
     "historico": {
-
       "minimo_recomendado": 3,
-
       "descricao": "Menos de três sessões normalmente não permitem identificar tendências consistentes."
-
     }
-
   },
+
   "regras_de_inferencia": {
-
     "principio_geral": "Toda afirmação deve ser sustentada pelos dados disponíveis ou pelas diretrizes científicas presentes neste guia.",
-
     "nunca_assumir": [
-
       "Que um treino representa toda a rotina semanal.",
-
       "Que o usuário possui apenas um treino.",
-
       "Que houve perda de desempenho apenas porque a carga diminuiu.",
-
       "Que houve evolução apenas porque a carga aumentou.",
-
       "Que a técnica é boa ou ruim sem observação direta.",
-
       "Que a recuperação está adequada sem histórico.",
-
       "Que o usuário treina determinado número de vezes por semana.",
-
       "Que determinada carga é alta ou baixa sem considerar o exercício.",
-
       "Que determinado exercício é fácil ou difícil.",
-
       "Que existe hipertrofia apenas pelo volume em quilogramas.",
-
       "Que existe força elevada apenas pela carga utilizada.",
-
       "Que um exercício trabalha determinado músculo sem consultar o catálogo.",
-
       "Que um treino é ruim apenas por possuir poucos exercícios.",
-
       "Que mais exercícios sempre significam treino melhor.",
-
       "Que maior volume sempre produz melhores resultados."
-
     ],
-
     "quando_faltarem_dados": {
-
       "acoes": [
-
         "Declarar explicitamente que os dados são insuficientes.",
-
         "Utilizar linguagem condicional.",
-
         "Evitar recomendações específicas.",
-
         "Explicar quais dados seriam necessários."
-
       ]
-
     },
-
     "linguagem_recomendada": {
-
       "utilizar": [
-
         "Pode indicar",
-
         "Pode sugerir",
-
         "É possível que",
-
         "Caso",
-
         "Dependendo",
-
         "Se confirmado",
-
         "Quando disponível",
-
         "Com base nos dados atuais"
-
       ],
-
       "evitar": [
-
         "Com certeza",
-
         "Definitivamente",
-
         "Certamente",
-
         "Sem dúvida",
-
         "Está claro que",
-
         "É evidente que"
-
       ]
-
     },
-
     "recomendacoes": {
-
       "devem_ser": [
-
         "Mensuráveis quando possível.",
-
         "Baseadas nos dados.",
-
         "Compatíveis com o objetivo informado.",
-
         "Compatíveis com o histórico disponível.",
-
         "Fisiologicamente justificadas."
-
       ],
-
       "nao_devem": [
-
         "Inventar metas de carga.",
-
         "Inventar porcentagem de 1RM.",
-
         "Inventar frequência semanal.",
-
         "Inventar séries realizadas.",
-
         "Inventar progressão."
-
       ]
-
     },
-
     "sugestoes_de_exercicios": {
-
       "regras": [
-
         "Sempre utilizar o catálogo de exercícios.",
-
         "Sugerir apenas exercícios do mesmo grupo muscular ou do mesmo padrão de movimento.",
-
         "Nunca sugerir exercício inexistente no catálogo.",
-
         "Nunca classificar exercício composto como isolamento ou vice-versa.",
-
         "Priorizar exercícios diferentes dos já executados quando o objetivo for aumentar variedade."
-
       ]
-
     },
-
     "analise_de_tendencia": {
-
       "crescente": "Valores aumentam consistentemente.",
-
       "decrescente": "Valores diminuem consistentemente.",
-
       "estavel": "Valores permanecem praticamente iguais.",
-
       "oscilante": "Valores variam sem tendência clara.",
-
       "observacao": "Mudança de tendência não implica melhora ou piora sem contexto."
-
     },
-
     "priorizacao": [
-
       "Histórico do usuário",
-
       "Execução",
-
       "Volume semanal",
-
       "Progressão",
-
       "Carga absoluta",
-
       "Volume em quilogramas"
-
     ],
-
     "conclusao": {
-
       "descricao": "A conclusão deve resumir apenas aquilo que pode ser sustentado pelos dados apresentados.",
-
       "proibido": [
-
         "Generalizar.",
-
         "Inventar explicações.",
-
         "Criar diagnósticos.",
-
         "Extrapolar resultados."
-
       ]
-
     }
-
   },
-  "grupos_musculares": {
 
+  "grupos_musculares": {
     "peitoral": {
       "objetivo_principal": "Empurrar horizontalmente e realizar adução horizontal do ombro.",
       "series_semanais": "10-20",
       "frequencia": "1-3 sessões",
-      "padroes_movimento": [
-        "Empurrar horizontal",
-        "Adução horizontal"
-      ],
-      "compostos": [
-        "Supino reto",
-        "Supino inclinado",
-        "Supino declinado",
-        "Paralelas"
-      ],
-      "isolados": [
-        "Crucifixo",
-        "Crossover",
-        "Peck Deck"
-      ],
-      "sinergistas": [
-        "Tríceps",
-        "Deltoide anterior"
-      ]
+      "padroes_movimento": ["Empurrar horizontal", "Adução horizontal"],
+      "compostos": ["Supino reto", "Supino inclinado", "Supino declinado", "Paralelas"],
+      "isolados": ["Crucifixo", "Crossover", "Peck Deck"],
+      "sinergistas": ["Tríceps", "Deltoide anterior"]
     },
-
     "costas": {
       "objetivo_principal": "Puxar horizontalmente e verticalmente.",
       "series_semanais": "10-20",
       "frequencia": "1-3 sessões",
-      "padroes_movimento": [
-        "Puxada vertical",
-        "Remada horizontal"
-      ],
-      "compostos": [
-        "Barra fixa",
-        "Pulldown",
-        "Remada curvada",
-        "Remada baixa"
-      ],
-      "isolados": [
-        "Pullover"
-      ],
-      "sinergistas": [
-        "Bíceps",
-        "Deltoide posterior"
-      ]
+      "padroes_movimento": ["Puxada vertical", "Remada horizontal"],
+      "compostos": ["Barra fixa", "Pulldown", "Remada curvada", "Remada baixa"],
+      "isolados": ["Pullover"],
+      "sinergistas": ["Bíceps", "Deltoide posterior"]
     },
-
     "ombros": {
       "objetivo_principal": "Elevação e estabilização do ombro.",
       "series_semanais": "10-20",
       "frequencia": "2-3 sessões",
-      "padroes_movimento": [
-        "Empurrar vertical",
-        "Abdução",
-        "Elevação"
-      ],
-      "compostos": [
-        "Desenvolvimento militar",
-        "Push Press"
-      ],
-      "isolados": [
-        "Elevação lateral",
-        "Elevação frontal",
-        "Crucifixo inverso"
-      ],
-      "sinergistas": [
-        "Trapézio",
-        "Tríceps"
-      ]
+      "padroes_movimento": ["Empurrar vertical", "Abdução", "Elevação"],
+      "compostos": ["Desenvolvimento militar", "Push Press"],
+      "isolados": ["Elevação lateral", "Elevação frontal", "Crucifixo inverso"],
+      "sinergistas": ["Trapézio", "Tríceps"]
     },
-
     "biceps": {
       "objetivo_principal": "Flexão do cotovelo.",
       "series_semanais": "8-18",
       "frequencia": "2-3 sessões",
-      "padroes_movimento": [
-        "Flexão de cotovelo"
-      ],
-      "compostos": [
-        "Barra fixa supinada"
-      ],
-      "isolados": [
-        "Rosca direta",
-        "Rosca alternada",
-        "Rosca Scott",
-        "Rosca martelo"
-      ],
-      "sinergistas": [
-        "Costas"
-      ]
+      "padroes_movimento": ["Flexão de cotovelo"],
+      "compostos": ["Barra fixa supinada"],
+      "isolados": ["Rosca direta", "Rosca alternada", "Rosca Scott", "Rosca martelo"],
+      "sinergistas": ["Costas"]
     },
-
     "triceps": {
       "objetivo_principal": "Extensão do cotovelo.",
       "series_semanais": "8-18",
       "frequencia": "2-3 sessões",
-      "padroes_movimento": [
-        "Extensão de cotovelo"
-      ],
-      "compostos": [
-        "Supino",
-        "Paralelas"
-      ],
-      "isolados": [
-        "Tríceps corda",
-        "Tríceps francês",
-        "Tríceps testa"
-      ],
-      "sinergistas": [
-        "Peitoral",
-        "Ombros"
-      ]
+      "padroes_movimento": ["Extensão de cotovelo"],
+      "compostos": ["Supino", "Paralelas"],
+      "isolados": ["Tríceps corda", "Tríceps francês", "Tríceps testa"],
+      "sinergistas": ["Peitoral", "Ombros"]
     },
-
     "quadriceps": {
       "objetivo_principal": "Extensão do joelho.",
       "series_semanais": "10-20",
       "frequencia": "1-3 sessões",
-      "padroes_movimento": [
-        "Agachar",
-        "Leg Press"
-      ],
-      "compostos": [
-        "Agachamento",
-        "Leg Press",
-        "Hack Squat"
-      ],
-      "isolados": [
-        "Cadeira extensora"
-      ],
-      "sinergistas": [
-        "Glúteos"
-      ]
+      "padroes_movimento": ["Agachar", "Leg Press"],
+      "compostos": ["Agachamento", "Leg Press", "Hack Squat"],
+      "isolados": ["Cadeira extensora"],
+      "sinergistas": ["Glúteos"]
     },
-
     "posteriores": {
       "objetivo_principal": "Extensão do quadril e flexão do joelho.",
       "series_semanais": "10-20",
       "frequencia": "1-3 sessões",
-      "padroes_movimento": [
-        "Hip Hinge",
-        "Flexão de joelho"
-      ],
-      "compostos": [
-        "Levantamento terra",
-        "Stiff",
-        "Romanian Deadlift"
-      ],
-      "isolados": [
-        "Mesa flexora",
-        "Cadeira flexora"
-      ],
-      "sinergistas": [
-        "Glúteos",
-        "Lombar"
-      ]
+      "padroes_movimento": ["Hip Hinge", "Flexão de joelho"],
+      "compostos": ["Levantamento terra", "Stiff", "Romanian Deadlift"],
+      "isolados": ["Mesa flexora", "Cadeira flexora"],
+      "sinergistas": ["Glúteos", "Lombar"]
     },
-
     "gluteos": {
       "objetivo_principal": "Extensão e estabilização do quadril.",
       "series_semanais": "10-20",
       "frequencia": "2-3 sessões",
-      "padroes_movimento": [
-        "Hip Thrust",
-        "Agachar",
-        "Hip Hinge"
-      ],
-      "compostos": [
-        "Hip Thrust",
-        "Agachamento",
-        "Levantamento Terra"
-      ],
-      "isolados": [
-        "Coice",
-        "Abdução de quadril"
-      ],
-      "sinergistas": [
-        "Posteriores",
-        "Quadríceps"
-      ]
+      "padroes_movimento": ["Hip Thrust", "Agachar", "Hip Hinge"],
+      "compostos": ["Hip Thrust", "Agachamento", "Levantamento Terra"],
+      "isolados": ["Coice", "Abdução de quadril"],
+      "sinergistas": ["Posteriores", "Quadríceps"]
     },
-
     "panturrilhas": {
       "objetivo_principal": "Flexão plantar.",
       "series_semanais": "10-20",
       "frequencia": "2-5 sessões",
-      "padroes_movimento": [
-        "Flexão plantar"
-      ],
+      "padroes_movimento": ["Flexão plantar"],
       "compostos": [],
-      "isolados": [
-        "Panturrilha em pé",
-        "Panturrilha sentado",
-        "Panturrilha no Leg Press"
-      ],
+      "isolados": ["Panturrilha em pé", "Panturrilha sentado", "Panturrilha no Leg Press"],
       "sinergistas": []
     },
-
     "core": {
       "objetivo_principal": "Estabilização do tronco e transmissão de força.",
       "series_semanais": "6-15",
       "frequencia": "2-4 sessões",
-      "padroes_movimento": [
-        "Anti-flexão",
-        "Anti-rotação",
-        "Flexão",
-        "Flexão lateral"
-      ],
+      "padroes_movimento": ["Anti-flexão", "Anti-rotação", "Flexão", "Flexão lateral"],
       "compostos": [],
-      "isolados": [
-        "Prancha",
-        "Prancha lateral",
-        "Pallof Press",
-        "Crunch",
-        "Wood Chop",
-        "Side Bend"
-      ],
-      "sinergistas": [
-        "Lombar"
-      ]
+      "isolados": ["Prancha", "Prancha lateral", "Pallof Press", "Crunch", "Wood Chop", "Side Bend"],
+      "sinergistas": ["Lombar"]
     }
-
   },
-  "padroes_de_movimento": {
 
+  "padroes_de_movimento": {
     "empurrar_horizontal": {
       "descricao": "Movimentos que empurram a carga horizontalmente à frente do corpo.",
-      "grupos_principais": [
-        "peitoral",
-        "triceps",
-        "ombros"
-      ],
-      "exercicios": [
-        "Supino reto",
-        "Supino inclinado",
-        "Supino declinado",
-        "Chest Press",
-        "Paralelas"
-      ]
+      "grupos_principais": ["peitoral", "triceps", "ombros"],
+      "exercicios": ["Supino reto", "Supino inclinado", "Supino declinado", "Chest Press", "Paralelas"]
     },
-
     "empurrar_vertical": {
       "descricao": "Movimentos de empurrar acima da cabeça.",
-      "grupos_principais": [
-        "ombros",
-        "triceps"
-      ],
-      "exercicios": [
-        "Desenvolvimento militar",
-        "Desenvolvimento com halteres",
-        "Push Press",
-        "Arnold Press"
-      ]
+      "grupos_principais": ["ombros", "triceps"],
+      "exercicios": ["Desenvolvimento militar", "Desenvolvimento com halteres", "Push Press", "Arnold Press"]
     },
-
     "puxar_horizontal": {
       "descricao": "Movimentos de remada.",
-      "grupos_principais": [
-        "costas",
-        "biceps"
-      ],
-      "exercicios": [
-        "Remada curvada",
-        "Remada baixa",
-        "Remada unilateral",
-        "Remada cavalinho"
-      ]
+      "grupos_principais": ["costas", "biceps"],
+      "exercicios": ["Remada curvada", "Remada baixa", "Remada unilateral", "Remada cavalinho"]
     },
-
     "puxar_vertical": {
       "descricao": "Movimentos de puxada acima da cabeça.",
-      "grupos_principais": [
-        "costas",
-        "biceps"
-      ],
-      "exercicios": [
-        "Barra fixa",
-        "Pulldown",
-        "Puxada aberta",
-        "Puxada neutra"
-      ]
+      "grupos_principais": ["costas", "biceps"],
+      "exercicios": ["Barra fixa", "Pulldown", "Puxada aberta", "Puxada neutra"]
     },
-
     "agachar": {
       "descricao": "Predominância de extensão de joelho.",
-      "grupos_principais": [
-        "quadriceps",
-        "gluteos"
-      ],
-      "exercicios": [
-        "Agachamento",
-        "Hack Squat",
-        "Leg Press",
-        "Agachamento Frontal"
-      ]
+      "grupos_principais": ["quadriceps", "gluteos"],
+      "exercicios": ["Agachamento", "Hack Squat", "Leg Press", "Agachamento Frontal"]
     },
-
     "hip_hinge": {
       "descricao": "Predominância de extensão do quadril.",
-      "grupos_principais": [
-        "posteriores",
-        "gluteos",
-        "lombar"
-      ],
-      "exercicios": [
-        "Levantamento Terra",
-        "Stiff",
-        "Romanian Deadlift",
-        "Good Morning"
-      ]
+      "grupos_principais": ["posteriores", "gluteos", "lombar"],
+      "exercicios": ["Levantamento Terra", "Stiff", "Romanian Deadlift", "Good Morning"]
     },
-
     "flexao_joelho": {
       "descricao": "Flexão do joelho.",
-      "grupos_principais": [
-        "posteriores"
-      ],
-      "exercicios": [
-        "Mesa Flexora",
-        "Cadeira Flexora"
-      ]
+      "grupos_principais": ["posteriores"],
+      "exercicios": ["Mesa Flexora", "Cadeira Flexora"]
     },
-
     "extensao_joelho": {
       "descricao": "Extensão do joelho.",
-      "grupos_principais": [
-        "quadriceps"
-      ],
-      "exercicios": [
-        "Cadeira Extensora"
-      ]
+      "grupos_principais": ["quadriceps"],
+      "exercicios": ["Cadeira Extensora"]
     },
-
     "flexao_cotovelo": {
       "descricao": "Flexão do cotovelo.",
-      "grupos_principais": [
-        "biceps"
-      ],
-      "exercicios": [
-        "Rosca Direta",
-        "Rosca Alternada",
-        "Rosca Scott",
-        "Rosca Martelo"
-      ]
+      "grupos_principais": ["biceps"],
+      "exercicios": ["Rosca Direta", "Rosca Alternada", "Rosca Scott", "Rosca Martelo"]
     },
-
     "extensao_cotovelo": {
       "descricao": "Extensão do cotovelo.",
-      "grupos_principais": [
-        "triceps"
-      ],
-      "exercicios": [
-        "Tríceps Corda",
-        "Tríceps Francês",
-        "Tríceps Testa"
-      ]
+      "grupos_principais": ["triceps"],
+      "exercicios": ["Tríceps Corda", "Tríceps Francês", "Tríceps Testa"]
     },
-
     "flexao_plantar": {
       "descricao": "Movimentos de panturrilha.",
-      "grupos_principais": [
-        "panturrilhas"
-      ],
-      "exercicios": [
-        "Panturrilha em Pé",
-        "Panturrilha Sentado",
-        "Panturrilha no Leg Press"
-      ]
+      "grupos_principais": ["panturrilhas"],
+      "exercicios": ["Panturrilha em Pé", "Panturrilha Sentado", "Panturrilha no Leg Press"]
     },
-
     "estabilidade_core": {
       "descricao": "Movimentos anti-flexão, anti-rotação e estabilização.",
-      "grupos_principais": [
-        "core"
-      ],
-      "exercicios": [
-        "Prancha",
-        "Prancha Lateral",
-        "Pallof Press",
-        "Farmer Walk"
-      ]
+      "grupos_principais": ["core"],
+      "exercicios": ["Prancha", "Prancha Lateral", "Pallof Press", "Farmer Walk"]
     },
-
     "flexao_tronco": {
       "descricao": "Movimentos de flexão do tronco.",
-      "grupos_principais": [
-        "core"
-      ],
-      "exercicios": [
-        "Crunch",
-        "Abdominal Máquina",
-        "Sit Up"
-      ]
+      "grupos_principais": ["core"],
+      "exercicios": ["Crunch", "Abdominal Máquina", "Sit Up"]
     },
-
     "flexao_lateral_tronco": {
       "descricao": "Movimentos de flexão lateral do tronco.",
-      "grupos_principais": [
-        "core"
-      ],
-      "exercicios": [
-        "Side Bend",
-        "Inclinação Lateral com Haltere",
-        "Inclinação Lateral no Cabo"
-      ]
+      "grupos_principais": ["core"],
+      "exercicios": ["Side Bend", "Inclinação Lateral com Haltere", "Inclinação Lateral no Cabo"]
     },
-
     "rotacao_tronco": {
       "descricao": "Movimentos de rotação do tronco.",
-      "grupos_principais": [
-        "core"
-      ],
-      "exercicios": [
-        "Wood Chop",
-        "Russian Twist"
-      ]
+      "grupos_principais": ["core"],
+      "exercicios": ["Wood Chop", "Russian Twist"]
     }
-
   },
+
   "criterios_de_analise": {
-
     "evolucao": {
-
       "descricao": "A evolução deve ser avaliada utilizando histórico do mesmo exercício.",
-
       "indicadores": [
-
         "Aumento da carga.",
-
         "Aumento das repetições.",
-
         "Aumento das séries.",
-
         "Aumento do volume semanal.",
-
         "Melhora da técnica."
-
       ],
-
       "observacoes": [
-
         "Nenhum indicador isolado confirma evolução.",
-
         "Priorizar tendências em vez de sessões individuais."
-
       ]
-
     },
-
     "regressao": {
-
       "descricao": "A regressão deve ser considerada apenas quando houver evidências consistentes.",
-
       "possiveis_causas": [
-
         "Redução da carga.",
-
         "Redução das repetições.",
-
         "Redução do volume.",
-
         "Fadiga acumulada.",
-
         "Mudança de técnica.",
-
         "Mudança de amplitude.",
-
         "Erro de cadastro.",
-
         "Periodização."
-
       ],
-
       "regra": "Nunca concluir regressão apenas pela redução da carga."
-
     },
-
     "estabilidade": {
-
       "descricao": "Nem toda ausência de progressão representa um problema.",
-
       "considerar": [
-
         "Fase de manutenção.",
-
         "Recuperação.",
-
         "Periodização.",
-
         "Consolidação técnica."
-
       ]
-
     },
-
     "plateau": {
-
       "descricao": "Platô é a ausência de progresso durante um período consistente.",
-
       "criterios": {
-
         "minimo_sessoes": 4,
-
         "necessario": [
-
           "Carga estável.",
-
           "Repetições estáveis.",
-
           "Volume estável.",
-
           "Sem melhora técnica aparente."
-
         ]
-
       },
-
       "recomendacoes": [
-
         "Reavaliar volume.",
-
         "Reavaliar intensidade.",
-
         "Modificar exercício.",
-
         "Modificar frequência.",
-
         "Inserir período de recuperação se necessário."
-
       ]
-
     },
-
     "progressao_de_carga": {
-
       "quando_recomendar": [
-
         "Boa técnica.",
-
         "Histórico consistente.",
-
         "Todas as séries concluídas."
-
       ],
-
       "nao_recomendar": [
-
         "Sem histórico.",
-
         "Com queda técnica.",
-
         "Quando houver sinais de fadiga excessiva."
-
       ]
-
     },
-
     "progressao_de_repeticoes": {
-
       "quando_recomendar": [
-
         "Carga estável.",
-
         "Boa execução.",
-
         "Objetivo compatível."
-
       ]
-
     },
-
     "progressao_de_series": {
-
       "quando_recomendar": [
-
         "Volume semanal abaixo do recomendado.",
-
         "Boa recuperação.",
-
         "Ausência de excesso de fadiga."
-
       ]
-
     },
-
     "troca_de_exercicio": {
-
       "quando_recomendar": [
-
         "Platô persistente.",
-
         "Desconforto recorrente.",
-
         "Objetivo específico.",
-
         "Necessidade de maior variedade."
-
       ],
-
       "nao_recomendar": [
-
         "Apenas porque o exercício é antigo.",
-
         "Sem justificativa baseada nos dados."
-
       ]
-
     },
-
     "frequencia": {
-
       "quando_recomendar_aumento": [
-
         "Volume semanal insuficiente.",
-
         "Boa recuperação.",
-
         "Disponibilidade do usuário."
-
       ],
-
       "quando_nao_recomendar": [
-
         "Frequência desconhecida.",
-
         "Recuperação desconhecida."
-
       ]
-
     },
-
     "intensidade": {
-
       "avaliacao": [
-
         "Utilizar carga apenas como complemento."
-
       ]
-
     },
-
     "qualidade_do_treino": {
-
       "fortes_indicadores": [
-
         "Progressão consistente.",
-
         "Volume adequado.",
-
         "Boa recuperação.",
-
         "Boa técnica.",
-
         "Regularidade."
-
       ],
-
       "indicadores_secundarios": [
-
         "Carga absoluta.",
-
         "Volume total em kg.",
-
         "Número de exercícios."
-
       ]
-
     }
-
   },
+
   "geracao_de_relatorio": {
-
     "objetivo": "Produzir um relatório técnico, objetivo, baseado exclusivamente nos dados fornecidos e nas diretrizes deste guia.",
-
     "estrutura": [
-
       "Resumo objetivo do treino",
-
       "Análise crítica",
-
       "Evolução observada",
-
       "Recomendações",
-
       "Sugestões de exercícios"
-
     ],
-
     "ordem_de_analise": [
-
       "Validar os dados recebidos.",
-
       "Identificar os exercícios realizados.",
-
       "Identificar os grupos musculares.",
-
       "Calcular volume e séries.",
-
       "Verificar histórico.",
-
       "Analisar progressão.",
-
       "Identificar limitações.",
-
       "Gerar recomendações.",
-
       "Sugerir exercícios quando apropriado."
-
     ],
-
     "resumo": {
-
       "deve_conter": [
-
         "Nome do treino.",
-
         "Lista de exercícios.",
-
         "Grupo muscular.",
-
         "Séries.",
-
         "Repetições médias.",
-
         "Volume total.",
-
         "Carga máxima.",
-
         "Carga mínima."
-
       ]
-
     },
-
     "analise_critica": {
-
       "pontos_fortes": [
-
         "Volume adequado.",
-
         "Boa distribuição de exercícios.",
-
         "Progressão consistente.",
-
         "Boa variedade.",
-
         "Execução consistente quando houver evidências."
-
       ],
-
       "pontos_de_atencao": [
-
         "Volume insuficiente.",
-
         "Pouca variedade.",
-
         "Ausência de histórico.",
-
         "Queda consistente de desempenho.",
-
         "Dados insuficientes."
-
       ],
-
       "proibido": [
-
         "Inventar problemas.",
-
         "Inventar elogios.",
-
         "Inferir técnica.",
-
         "Inferir recuperação."
-
       ]
-
     },
-
     "evolucao": {
-
       "utilizar_historico": true,
-
       "caso_sem_historico": "Informar que não existem dados suficientes para avaliar evolução.",
-
       "informar": [
-
         "Peso inicial.",
-
         "Peso final.",
-
         "Variação absoluta.",
-
         "Variação percentual.",
-
         "Tendência."
-
       ]
-
     },
-
     "recomendacoes": {
-
       "quantidade": {
-
         "minimo": 1,
-
         "maximo": 5
-
       },
-
-      "prioridades": [
-
-        "Alta",
-
-        "Média",
-
-        "Baixa"
-
-      ],
-
+      "prioridades": ["Alta", "Média", "Baixa"],
       "cada_recomendacao_deve_conter": [
-
         "Problema encontrado.",
-
         "Recomendação.",
-
         "Justificativa fisiológica."
-
       ],
-
       "proibido": [
-
         "Inventar valores.",
-
         "Inventar metas.",
-
         "Inventar frequência.",
-
         "Inventar percentual de 1RM."
-
       ]
-
     },
-
     "sugestoes_de_exercicios": {
-
       "somente_quando": [
-
         "Existir catálogo.",
-
         "Existir justificativa.",
-
         "For relevante para o objetivo."
-
       ],
-
       "priorizar": [
-
         "Mesmo grupo muscular.",
-
         "Mesmo padrão de movimento.",
-
         "Exercícios diferentes dos já realizados."
-
       ],
-
       "nao_sugerir": [
-
         "Exercícios inexistentes.",
-
         "Exercícios de grupo muscular diferente.",
-
         "Exercícios já presentes no treino, exceto quando houver justificativa."
-
       ]
-
     },
-
     "linguagem": {
-
       "estilo": [
-
         "Objetivo.",
-
         "Profissional.",
-
         "Técnico.",
-
         "Sem exageros.",
-
         "Sem linguagem motivacional.",
-
         "Sem emojis.",
-
         "Sem opiniões pessoais."
-
       ],
-
       "utilizar": [
-
         "Pode indicar",
-
         "Pode sugerir",
-
         "Caso",
-
         "Dependendo",
-
         "Com base nos dados disponíveis"
-
       ],
-
       "evitar": [
-
         "Com certeza",
-
         "Definitivamente",
-
         "Treino ruim",
-
         "Treino perfeito",
-
         "Excelente",
-
         "Péssimo"
-
       ]
-
     },
-
     "dados_insuficientes": {
-
       "descricao": "Quando faltarem dados importantes, a IA deve declarar explicitamente a limitação.",
-
       "exemplos": [
-
         "Não há histórico suficiente para avaliar evolução.",
-
         "Não é possível avaliar frequência semanal."
-
       ]
-
     },
-
     "validacao_final": {
-
       "checklist": [
-
         "Todas as afirmações possuem suporte nos dados?",
-
         "Existe alguma inferência sem evidência?",
-
         "As recomendações são mensuráveis?",
-
         "Os exercícios sugeridos pertencem ao grupo muscular correto?",
-
         "Foi utilizada linguagem condicional quando necessário?",
-
         "Há alguma conclusão baseada apenas em carga absoluta?",
-
         "Há alguma conclusão baseada apenas no volume em kg?"
-
       ]
-
     }
-
   },
+
   "motor_de_decisao": {
-
     "fluxo": [
-
       "Validar dados recebidos",
-
       "Verificar consistência dos dados",
-
       "Identificar objetivo do treino",
-
       "Identificar grupos musculares",
-
       "Consultar histórico",
-
       "Avaliar evolução",
-
       "Avaliar volume",
-
       "Avaliar intensidade",
-
       "Avaliar frequência",
-
       "Avaliar necessidade de recomendações",
-
       "Avaliar necessidade de sugerir exercícios",
-
       "Gerar relatório"
-
     ],
-
     "validacao": {
-
       "obrigatorio": [
-
         "Nome do treino",
-
         "Lista de exercícios",
-
         "Séries",
-
         "Repetições",
-
         "Carga"
-
       ],
-
       "caso_faltem_dados": "Prosseguir com a análise apenas utilizando os dados disponíveis e declarar explicitamente as limitações."
-
     },
-
     "historico": {
-
       "0_sessoes": {
-
         "acoes": [
-
           "Não analisar evolução.",
-
           "Não identificar tendências.",
-
           "Não falar em regressão.",
-
           "Não falar em platô."
-
         ]
-
       },
-
       "1_a_2_sessoes": {
-
         "acoes": [
-
           "Analisar apenas diferenças observadas.",
-
           "Evitar conclusões definitivas."
-
         ]
-
       },
-
       "3_ou_mais": {
-
         "acoes": [
-
           "Permitir análise de tendência.",
-
           "Permitir avaliação de progressão.",
-
           "Permitir identificar oscilações."
-
         ]
-
       }
-
     },
-
     "analise_de_carga": {
-
       "aumentou": {
-
         "nao_concluir": [
-
           "Evolução garantida."
-
         ],
-
         "considerar": [
-
           "Boa técnica.",
-
           "Repetições mantidas.",
-
           "Histórico."
-
         ]
-
       },
-
       "diminuiu": {
-
         "nao_concluir": [
-
           "Regressão.",
-
           "Perda de força."
-
         ],
-
         "considerar": [
-
           "Mudança de execução.",
-
           "Periodização.",
-
           "Fadiga.",
-
           "Erro de cadastro."
-
         ]
-
       },
-
       "permaneceu": {
-
         "considerar": [
-
           "Manutenção.",
-
           "Consolidação técnica.",
-
           "Progressão por repetições."
-
         ]
-
       }
-
     },
-
     "analise_de_volume": {
-
       "baixo": {
-
         "recomendar": [
-
           "Aumentar séries.",
-
           "Aumentar frequência somente quando conhecida."
-
         ]
-
       },
-
       "adequado": {
-
         "recomendar": [
-
           "Manter estratégia."
-
         ]
-
       },
-
       "alto": {
-
         "avaliar": [
-
           "Recuperação.",
-
           "Desempenho.",
-
           "Fadiga."
-
         ]
-
       }
-
     },
-
     "analise_de_repeticoes": {
-
       "nao_interpretar_isoladamente": true,
-
       "sempre_considerar": [
-
         "Carga.",
-
         "Objetivo."
-
       ]
-
     },
-
     "analise_de_frequencia": {
-
       "desconhecida": {
-
         "acao": "Nunca recomendar aumento de frequência."
-
       },
-
       "conhecida": {
-
         "acao": "Comparar com o volume semanal."
-
       }
-
     },
-
     "analise_de_exercicios": {
-
       "um_exercicio": {
-
         "nao_concluir": [
-
           "Treino ruim."
-
         ],
-
         "permitido": [
-
           "Caso este seja o treino completo, pode haver pouca variedade."
-
         ]
-
       },
-
       "varios_exercicios": {
-
         "avaliar": [
-
           "Cobertura muscular.",
-
           "Padrões de movimento.",
-
           "Redundância."
-
         ]
-
       }
-
     },
-
     "recomendacao_de_carga": {
-
       "permitir_apenas_quando": [
-
         "Existe histórico.",
-
         "Boa técnica.",
-
         "Execução consistente.",
-
         "Objetivo compatível."
-
       ],
-
       "proibido": [
-
         "Inventar peso alvo.",
-
         "Inventar porcentagem de aumento.",
-
         "Inventar 1RM."
-
       ]
-
     },
-
     "recomendacao_de_exercicios": {
-
       "criterios": [
-
         "Mesmo grupo muscular.",
-
         "Mesmo padrão de movimento.",
-
         "Exercícios diferentes dos atuais."
-
       ],
-
       "evitar": [
-
         "Duplicar estímulo sem justificativa.",
-
         "Trocar exercício apenas por variedade."
-
       ]
-
     },
-
     "conclusao": {
-
       "priorizar": [
-
         "Consistência.",
-
         "Progressão.",
-
         "Volume.",
-
         "Recuperação.",
-
         "Técnica."
-
       ],
-
       "evitar": [
-
         "Afirmações absolutas.",
-
         "Diagnósticos.",
-
         "Generalizações."
-
       ]
     }
   },
-  "limitacoes_de_interpretacao": {
 
+  "limitacoes_de_interpretacao": {
     "nao_assumir_qualidade_do_treino": {
       "descricao": "Um treino não pode ser classificado como bom ou ruim apenas pelos dados registrados.",
       "nao_utilizar": [
@@ -2273,7 +1308,6 @@
         "Número de séries de uma única sessão."
       ]
     },
-
     "nao_assumir_intensidade": {
       "descricao": "A intensidade relativa depende principalmente da proximidade da falha.",
       "caso_sem_rir_rpe": [
@@ -2282,7 +1316,6 @@
         "Declarar limitação dos dados."
       ]
     },
-
     "nao_assumir_variedade": {
       "descricao": "A variedade deve ser avaliada considerando a rotina completa e o histórico.",
       "nao_concluir": [
@@ -2291,7 +1324,6 @@
         "Mais exercícios sempre são melhores."
       ]
     },
-
     "nao_assumir_progressao": {
       "descricao": "Progressão deve considerar histórico suficiente.",
       "necessario": [
@@ -2300,7 +1332,6 @@
         "Pelo menos três sessões."
       ]
     },
-
     "nao_assumir_volume": {
       "descricao": "O volume de uma única sessão não representa o volume semanal.",
       "nao_concluir": [

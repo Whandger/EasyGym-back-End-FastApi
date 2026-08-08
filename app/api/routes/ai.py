@@ -34,6 +34,66 @@ MODELS = [
     "openai/gpt-oss-20b",
 ]
 
+# ========== FUNÇÕES DE NORMALIZAÇÃO ==========
+
+def normalizar_sugestoes(sugestoes: list) -> list:
+    if not sugestoes:
+        return []
+    normais = []
+    for item in sugestoes:
+        if isinstance(item, dict):
+            normais.append(item)
+        elif isinstance(item, str):
+            normais.append({
+                "exercicio": item,
+                "grupo_muscular": "não identificado",
+                "justificativa": "Sugestão do catálogo disponível."
+            })
+    return normais
+
+
+def normalizar_evolucao(evolucao_list: list) -> list:
+    """Converte evolução para o formato esperado pelo frontend."""
+    if not evolucao_list:
+        return []
+    normais = []
+    for item in evolucao_list:
+        if "peso_inicial" in item and "peso_final" in item:
+            normais.append({
+                "exercicio": item.get("exercicio", ""),
+                "peso_inicial": item.get("peso_inicial", 0.0),
+                "peso_final": item.get("peso_final", 0.0),
+                "variacao_percentual": item.get("variacao_percentual", 0.0),
+                "historico_suficiente": item.get("historico_suficiente", False),
+                "descricao": item.get("descricao", "")
+            })
+        else:
+            exercicio = item.get("exercicio", "")
+            variacao_abs = item.get("variacao_abs_kg", 0.0)
+            variacao_percentual = item.get("variacao_percentual", 0.0)
+            tendencia = item.get("tendencia", "")
+            peso_inicial = 0.0
+            peso_final = 0.0
+            historico_suficiente = False
+            descricao = "Dados insuficientes para calcular evolução."
+            if variacao_abs != 0 or variacao_percentual != 0:
+                historico_suficiente = True
+                peso_atual = item.get("peso_atual", 0.0) or 0.0
+                peso_final = peso_atual
+                peso_inicial = peso_final - variacao_abs if variacao_abs else 0.0
+                descricao = f"Variação de {variacao_percentual:.1f}% ({tendencia})"
+            normais.append({
+                "exercicio": exercicio,
+                "peso_inicial": peso_inicial,
+                "peso_final": peso_final,
+                "variacao_percentual": variacao_percentual,
+                "historico_suficiente": historico_suficiente,
+                "descricao": descricao
+            })
+    return normais
+
+# ========== ENDPOINT ==========
+
 @router.post("/dicas")
 async def gerar_dicas(
     request: DicasRequest,
@@ -41,7 +101,6 @@ async def gerar_dicas(
     current_user: User = Depends(get_current_user)
 ):
     treino_ids = request.treino_ids
-    objetivo = request.objetivo
 
     if not treino_ids:
         raise HTTPException(status_code=400, detail="Nenhum treino selecionado.")
@@ -58,7 +117,7 @@ async def gerar_dicas(
 
     with open(GUIA_PATH, "r", encoding="utf-8") as f:
         guia = json.load(f)
-    guia_texto = extrair_regras_essenciais(guia, objetivo)
+    guia_texto = extrair_regras_essenciais(guia, objetivo=None)
 
     # 3. Processar dados
     carga_historica = calcular_carga_historica(historico)
@@ -75,7 +134,6 @@ async def gerar_dicas(
     else:
         nomes = [t['nome'] for t in treinos_serializados]
         intro_treinos = f"O usuário selecionou **{len(treinos_serializados)} treinos diferentes**: {', '.join(nomes)}"
-    objetivo_info = f"\nObjetivo declarado pelo usuário: **{objetivo}**" if objetivo else "\nObjetivo não informado pelo usuário."
 
     # 5. Construir prompt
     prompt = construir_prompt(
@@ -83,7 +141,7 @@ async def gerar_dicas(
         evolucao_resumida,
         catalogo_texto,
         guia_texto,
-        objetivo_info,
+        "",
         intro_treinos
     )
 
@@ -109,10 +167,23 @@ async def gerar_dicas(
             conteudo = completion.choices[0].message.content
             if conteudo and conteudo.strip():
                 dica_json = json.loads(conteudo)
+                
+                if not dica_json.get("resumo"):
+                    dica_json["resumo"] = treinos_serializados
+
                 sugestoes = dica_json.get("sugestoes_exercicios", [])
+                sugestoes = normalizar_sugestoes(sugestoes)
                 if sugestoes:
                     sugestoes = validar_sugestoes(sugestoes, catalogo_map, alvos_do_treino)
                     dica_json["sugestoes_exercicios"] = sugestoes
+
+                evolucao = dica_json.get("evolucao", [])
+                evolucao = normalizar_evolucao(evolucao)
+                dica_json["evolucao"] = evolucao
+
+                if "recomendacoes" in dica_json:
+                    del dica_json["recomendacoes"]
+
                 print(f"Modelo {model} funcionou!")
                 break
         except json.JSONDecodeError as e:
