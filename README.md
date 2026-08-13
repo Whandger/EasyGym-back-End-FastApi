@@ -9,12 +9,18 @@ graph LR
     A[Usuário] --> B[Frontend - React/Vite]
     B -->|HTTP + JWT| C[API - FastAPI]
     C --> D[(PostgreSQL/SQLite)]
+    C -->|HTTP| E[Groq API - LLM externo]
+    E -->|JSON| C
     C -->|JSON| B
     B -->|renderiza| A
+```
+
+## Stack
 
 - FastAPI + Uvicorn
 - SQLAlchemy + SQLite (troque para Postgres/MySQL via `DATABASE_URL`)
 - JWT (python-jose) + bcrypt (passlib) para autenticação
+- Groq API (LLM) para geração de dicas de treino personalizadas
 
 ## Como rodar
 
@@ -24,7 +30,7 @@ python3 -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-cp .env.example .env            # ajuste SECRET_KEY antes de ir pra produção
+cp .env.example .env            # ajuste SECRET_KEY e GROQ_API_KEY antes de ir pra produção
 
 uvicorn app.main:app --reload --port 8000
 ```
@@ -72,6 +78,21 @@ O banco (`easygym.db`, SQLite) é criado automaticamente na primeira execução.
 | GET | `/exercicios?search=&musculo=` | Lista/filtra o catálogo |
 | GET | `/exercicios/{exerciseId}` | Detalhe de um exercício |
 
+### IA — Dicas de treino (`/ai`) — requer token
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/ai/dicas` | Gera uma análise dos treinos selecionados (pontos fortes, pontos de atenção, evolução de carga e sugestões de exercícios do catálogo) usando um LLM externo |
+
+## 🌐 API Externa: Groq
+
+Esta API consome o serviço de inferência de LLM da **[Groq](https://groq.com/)** na rota `POST /ai/dicas` para transformar os treinos, o histórico de cargas e um guia de musculação internos em uma análise em linguagem natural.
+
+- **O que faz**: recebe uma lista de `treino_ids` do usuário autenticado, monta um prompt com o histórico de cargas e o catálogo de exercícios, e envia para a Groq. A resposta (JSON estruturado) é validada e devolvida ao frontend.
+- **Modelos usados**: com fallback automático entre `llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `openai/gpt-oss-120b` e `openai/gpt-oss-20b`, tentando o próximo caso um modelo esteja indisponível ou com limite de taxa excedido.
+- **Licença/custo**: a Groq oferece uma camada gratuita (free tier) para desenvolvimento, sujeita a limites de requisições por minuto/dia.
+- **Cadastro**: é necessário criar uma conta em [console.groq.com](https://console.groq.com/) e gerar uma API key.
+- **Configuração**: defina a variável `GROQ_API_KEY` no `.env` (veja `.env.example`). Sem essa variável, `POST /ai/dicas` retorna erro 500.
+
 ## Autenticação
 
 Todas as rotas protegidas esperam o header:
@@ -87,6 +108,7 @@ O token é obtido em `/auth/register` ou `/auth/login` e expira em 24h (configur
 Para produção, troque:
 - `SECRET_KEY` por um valor aleatório forte
 - `DATABASE_URL` para Postgres (ex: Railway, Render, Supabase)
+- `GROQ_API_KEY` por uma chave válida da sua conta Groq
 - adicione a URL do seu frontend em produção em `CORS_ORIGINS` (`app/core/config.py`)
 
 ## 🐳 Executando com Docker Compose
@@ -112,7 +134,7 @@ Dentro da pasta `EasyGym-back-End-FastApi/`:
 cp .env.example .env
 ```
 
-Edite o `.env` e defina pelo menos `SECRET_KEY` e `POSTGRES_PASSWORD` com valores reais.
+Edite o `.env` e defina pelo menos `SECRET_KEY`, `POSTGRES_PASSWORD` e `GROQ_API_KEY` com valores reais.
 
 ### 2. Iniciar a aplicação
 
