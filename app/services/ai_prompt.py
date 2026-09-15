@@ -57,6 +57,10 @@ def extrair_regras_essenciais(guia: dict, objetivo: str = None) -> str:
         if tema == "plateau":
             linhas.append("Critérios platô: " + ", ".join(obj_crit.get("criterios", {}).get("necessario", [])))
 
+    # Regras específicas do objetivo de treino (hipertrofia/forca_maxima/potencia/
+    # resistencia_muscular). Quando `objetivo` vier preenchido (ex.: pelo request
+    # do usuário), usamos a seção correspondente do guia; caso contrário, caímos
+    # no padrão de hipertrofia.
     if objetivo and objetivo in guia:
         obj_data = guia[objetivo]
         rep = obj_data.get("repeticoes", {})
@@ -70,6 +74,11 @@ def extrair_regras_essenciais(guia: dict, objetivo: str = None) -> str:
         for nivel in ["iniciante", "intermediario", "avancado"]:
             if nivel in vol and vol[nivel].get("ideal"):
                 linhas.append(f"VOLUME {nivel.upper()} ({objetivo}): {vol[nivel]['ideal']}")
+        pausas = obj_data.get("pausas", {})
+        if pausas:
+            partes_pausa = [f"{k}: {v}" for k, v in pausas.items() if k != "descricao" and isinstance(v, str)]
+            if partes_pausa:
+                linhas.append(f"PAUSAS {objetivo.upper()}: " + "; ".join(partes_pausa))
     else:
         hiper = guia.get("hipertrofia", {})
         if hiper:
@@ -133,6 +142,14 @@ SCHEMA_JSON = json.dumps(
                 "descricao": "string"
             }
         ],
+        "recomendacoes": [
+            {
+                "problema": "string",
+                "recomendacao": "string",
+                "justificativa": "string",
+                "prioridade": "alta|media|baixa"
+            }
+        ],
         "sugestoes_exercicios": [
             {
                 "exercicio": "string",
@@ -180,7 +197,13 @@ INSTRUÇÕES IMPORTANTES:
 - **evolucao**: para cada exercício, calcule peso inicial (primeiro registro), peso final (último), variação percentual, e indique se há histórico suficiente (pelo menos 3 sessões). Se não houver, defina `historico_suficiente: false`.
 - **analise**: liste pontos fortes, pontos de atenção e dados ausentes com base nos dados disponíveis.
   **Siga rigorosamente as restrições de análise do guia** – não mencione os itens proibidos como dados ausentes ou pontos de atenção.
-- **sugestoes_exercicios**: sugira até 3 exercícios do catálogo que complementem o treino, com justificativa.
+- **recomendacoes**: gere de 1 a 5 recomendações acionáveis, seguindo as regras "RECOMENDAÇÕES DEVEM/NÃO DEVEM" do guia acima. Cada uma precisa ter:
+  - `problema`: o que os dados mostram (ex.: "Carga estagnada nas últimas 3 sessões").
+  - `recomendacao`: uma ação concreta e, quando possível, mensurável (ex.: "Aumente a carga em incrementos pequenos quando conseguir completar todas as séries e repetições com boa execução", "Adicione mais uma série semanal a este grupo muscular"). Não invente números específicos de carga, percentual de 1RM ou frequência que não possam ser sustentados pelos dados — prefira orientações de incremento/ajuste em vez de valores absolutos inventados.
+  - `justificativa`: por que essa recomendação se aplica, com base nos dados e nos princípios do guia.
+  - `prioridade`: "alta", "media" ou "baixa", conforme o impacto esperado.
+  Se os dados forem insuficientes para qualquer recomendação sólida, devolva uma lista vazia em vez de inventar.
+- **sugestoes_exercicios**: sugira até 3 exercícios do catálogo que complementem o treino, com justificativa. O catálogo já pode incluir exercícios de grupos musculares sinérgicos ao treino, além do grupo principal.
 - Não invente exercícios que não estejam no catálogo.
 - Respeite exatamente a estrutura do schema.
 """

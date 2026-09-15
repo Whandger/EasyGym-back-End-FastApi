@@ -8,6 +8,88 @@ from app.utils.exercicios import extrair_grupo_muscular, normalizar
 EXERCICIOS_PATH = os.path.join(os.path.dirname(__file__), "../../data/exercicios.json")
 CATALOGO_POR_GRUPO_MAX = 8
 
+# ==========================================================================
+# MAPEAMENTO DE SINERGISTAS (catálogo <-> guia_musculacao.json)
+# ==========================================================================
+# app/data/exercicios.json e app/data/guia_musculacao.json usam vocabulários
+# de músculo diferentes (ex.: catálogo usa "bíceps", "peitorais", "deltoides";
+# o guia usa as chaves "biceps", "peitoral", "ombros" em `grupos_musculares`).
+# As tabelas abaixo foram cruzadas manualmente entre os dois arquivos e
+# servem só para permitir que, ao sugerir exercícios, o catálogo também
+# considere músculos sinérgicos ao treino (ex.: treino de bíceps -> também
+# considera exercícios de costas, porque o guia lista "Costas" como
+# sinergista de "biceps"). Sem isso, treinos de um único grupo muscular
+# pequeno (bíceps, panturrilha, etc.) frequentemente não tinham nenhum
+# exercício "novo" para sugerir.
+
+# musculoAlvo normalizado (catálogo) -> chave de grupos_musculares (guia)
+_ALVO_CATALOGO_PARA_GRUPO_GUIA = {
+    "biceps": "biceps",
+    "triceps": "triceps",
+    "peitorais": "peitoral",
+    "deltoides": "ombros",
+    "gluteos": "gluteos",
+    "quadriceps": "quadriceps",
+    "isquiotibiais": "posteriores",
+    "panturrilhas": "panturrilhas",
+    "latissimo do dorso": "costas",
+    "parte superior das costas": "costas",
+    "trapezio": "costas",
+    "coluna vertebral": "costas",
+    "abdomen": "core",
+    "abdutores": "core",
+    "adutores": "core",
+    # "antebraços" e "sistema cardiovascular" não têm grupo correspondente
+    # no guia e são ignorados de propósito.
+}
+
+# Termo de sinergista, como aparece (normalizado) em
+# guia_musculacao.json:grupos_musculares.<grupo>.sinergistas
+# -> conjunto de termos de "musculoAlvo" do catálogo que o representam.
+# "lombar" não tem correspondente no catálogo atual e é ignorado de propósito.
+_SINERGISTA_PARA_ALVOS_CATALOGO = {
+    "biceps": {"biceps"},
+    "triceps": {"triceps"},
+    "peitoral": {"peitorais"},
+    "ombros": {"deltoides"},
+    "deltoide anterior": {"deltoides"},
+    "deltoide posterior": {"deltoides"},
+    "trapezio": {"trapezio"},
+    "gluteos": {"gluteos"},
+    "quadriceps": {"quadriceps"},
+    "posteriores": {"isquiotibiais"},
+    "costas": {"latissimo do dorso", "parte superior das costas", "coluna vertebral", "trapezio"},
+    "lombar": set(),
+}
+
+
+def grupos_guia_do_treino(alvos_do_treino: set) -> set:
+    """Mapeia os músculos-alvo do treino (vocabulário do catálogo) para as
+    chaves de grupos musculares usadas em guia_musculacao.json."""
+    return {
+        _ALVO_CATALOGO_PARA_GRUPO_GUIA[alvo]
+        for alvo in alvos_do_treino
+        if alvo in _ALVO_CATALOGO_PARA_GRUPO_GUIA
+    }
+
+
+def alvos_sinergistas(grupos_guia: set, guia_grupos_musculares: dict) -> set:
+    """Consulta os sinergistas de cada grupo (definidos no guia) e devolve
+    o conjunto de termos de 'musculoAlvo' do catálogo que os representam,
+    para ampliar a busca de sugestões além do grupo já treinado."""
+    extra = set()
+    for grupo in grupos_guia:
+        sinergistas = guia_grupos_musculares.get(grupo, {}).get("sinergistas", [])
+        for sinergista in sinergistas:
+            termo = normalizar(sinergista)
+            extra |= _SINERGISTA_PARA_ALVOS_CATALOGO.get(termo, set())
+    return extra
+
+
+# ==========================================================================
+# CARREGAMENTO E PROCESSAMENTO DE DADOS DO USUÁRIO
+# ==========================================================================
+
 def carregar_treinos(db: Session, owner_id: int, treino_ids: list):
     treinos = db.query(Training).filter(
         Training.id.in_(treino_ids),
@@ -146,12 +228,21 @@ def extrair_grupos_e_alvos(treinos_serializados):
                     alvos.add(norm)
     return grupos_envolvidos, alvos
 
-def filtrar_catalogo(catalogo, grupos_envolvidos):
-    if not grupos_envolvidos:
+def filtrar_catalogo(catalogo, grupos_envolvidos, alvos_extra: set = None):
+    """Filtra o catálogo pelos grupos musculares já treinados.
+
+    `alvos_extra` (opcional) é um conjunto adicional de termos de
+    "musculoAlvo" (ex.: músculos sinérgicos, vindos de `alvos_sinergistas`)
+    que também entram na busca, mesmo fora de `grupos_envolvidos` - isso
+    evita que treinos de um único grupo muscular pequeno fiquem sem
+    nenhuma sugestão nova.
+    """
+    grupos_busca = list(OrderedDict.fromkeys(list(grupos_envolvidos) + list(alvos_extra or [])))
+    if not grupos_busca:
         return []
 
     catalogo_filtrado = []
-    for grupo_filtro in grupos_envolvidos:
+    for grupo_filtro in grupos_busca:
         candidatos = []
         for ex in catalogo:
             partes = [p.lower() for p in ex.get("partesDoCorpo", [])]

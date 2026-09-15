@@ -21,12 +21,14 @@ from app.db.database import get_db
 from app.db.models import User
 from app.schemas.dicas import DicasRequest
 from app.services.ai_data import (
+    alvos_sinergistas,
     calcular_carga_historica,
     carregar_historico,
     carregar_treinos,
     extrair_grupos_e_alvos,
     filtrar_catalogo,
     formatar_catalogo_texto,
+    grupos_guia_do_treino,
     processar_evolucao,
     serializar_treinos,
 )
@@ -55,6 +57,7 @@ MODELS: list[str] = [
 GROQ_TEMPERATURE = 0.1
 GROQ_MAX_TOKENS = 3000
 RATE_LIMIT_BACKOFF_SECONDS = 2
+PRIORIDADES_VALIDAS = {"alta", "media", "baixa"}
 
 
 # ========== ARQUIVOS ESTÁTICOS (CACHEADOS) ==========
@@ -141,6 +144,27 @@ def normalizar_evolucao(evolucao_list: list) -> list[dict]:
     return normais
 
 
+def normalizar_recomendacoes(recomendacoes: list) -> list[dict]:
+    """Garante que cada recomendação tenha o formato esperado, com uma
+    prioridade válida (default 'media' quando ausente ou inválida)."""
+    if not recomendacoes:
+        return []
+    normais = []
+    for item in recomendacoes:
+        if not isinstance(item, dict):
+            continue
+        prioridade = str(item.get("prioridade", "media")).strip().lower()
+        if prioridade not in PRIORIDADES_VALIDAS:
+            prioridade = "media"
+        normais.append({
+            "problema": item.get("problema", ""),
+            "recomendacao": item.get("recomendacao", ""),
+            "justificativa": item.get("justificativa", ""),
+            "prioridade": prioridade,
+        })
+    return normais
+
+
 # ========== CHAMADA À GROQ (COM FALLBACK ENTRE MODELOS) ==========
 
 def _chamar_groq_com_fallback(prompt: str) -> dict[str, Any]:
@@ -208,14 +232,17 @@ def gerar_dicas(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Gera uma análise (pontos fortes, evolução de carga, sugestões) para
-    os treinos informados, usando um LLM externo (Groq)."""
+    """Gera uma análise (pontos fortes, evolução de carga, recomendações e
+    sugestões) para os treinos informados, usando um LLM externo (Groq)."""
 
     if not request.treino_ids:
         raise HTTPException(status_code=400, detail="Nenhum treino selecionado.")
 
     try:
-        logger.info("Gerando dicas para usuário %s, treinos %s", current_user.id, request.treino_ids)
+        logger.info(
+            "Gerando dicas para usuário %s, treinos %s, objetivo=%s",
+            current_user.id, request.treino_ids, request.objetivo,
+        )
 
         # 1. Carregar dados do banco
         treinos = carregar_treinos(db, current_user.id, request.treino_ids)
@@ -229,7 +256,8 @@ def gerar_dicas(
         # 2. Carregar catálogo e guia (cacheados em memória)
         catalogo = _carregar_catalogo()
         catalogo_map = construir_catalogo_map(catalogo)
-        guia_texto = extrair_regras_essenciais(_carregar_guia(), objetivo=None)
+        guia = _carregar_guia()
+        guia_texto = extrair_regras_essenciais(guia, objetivo=request.objetivo)
 
         # 3. Processar dados
         carga_historica = calcular_carga_historica(historico)
@@ -237,7 +265,15 @@ def gerar_dicas(
         evolucao_resumida = processar_evolucao(historico)
 
         grupos_envolvidos, alvos_do_treino = extrair_grupos_e_alvos(treinos_serializados)
-        catalogo_filtrado = filtrar_catalogo(catalogo, grupos_envolvidos)
+
+        # Amplia a busca de sugestões para músculos sinérgicos ao treino
+        # (ex.: treino de bíceps também considera exercícios de costas),
+        # conforme definido em guia_musculacao.json:grupos_musculares.
+        grupos_guia = grupos_guia_do_treino(alvos_do_treino)
+        alvos_extra = alvos_sinergistas(grupos_guia, guia.get("grupos_musculares", {}))
+        alvos_permitidos = alvos_do_treino | alvos_extra
+
+        catalogo_filtrado = filtrar_catalogo(catalogo, grupos_envolvidos, alvos_extra=alvos_extra)
         catalogo_texto = formatar_catalogo_texto(catalogo_filtrado)
 
         # 4. Preparar introdução
@@ -266,11 +302,13 @@ def gerar_dicas(
 
         sugestoes = normalizar_sugestoes(dica_json.get("sugestoes_exercicios", []))
         if sugestoes:
-            sugestoes = validar_sugestoes(sugestoes, catalogo_map, alvos_do_treino)
+            # alvos_permitidos inclui o grupo do treino + sinergistas, para
+            # não rejeitar sugestões de músculos sinérgicos válidas.
+            sugestoes = validar_sugestoes(sugestoes, catalogo_map, alvos_permitidos)
         dica_json["sugestoes_exercicios"] = sugestoes
 
         dica_json["evolucao"] = normalizar_evolucao(dica_json.get("evolucao", []))
-        dica_json.pop("recomendacoes", None)
+        dica_json["recomendacoes"] = normalizar_recomendacoes(dica_json.get("recomendacoes", []))
 
         logger.info("Dica gerada com sucesso para usuário %s", current_user.id)
         return {"dica": dica_json}
