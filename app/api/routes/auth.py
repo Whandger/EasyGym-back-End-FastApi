@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -32,9 +33,30 @@ def register(data: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(data: UserLogin, db: Session = Depends(get_db)):
-    user = db.query(models.User).filter(models.User.username == data.username).first()
-    if not user or not verify_password(data.password, user.hashed_password):
+async def login(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    content_type = request.headers.get("content-type", "")
+
+    # Swagger envia como form data
+    if "application/x-www-form-urlencoded" in content_type:
+        form = await request.form()
+        username = form.get("username")
+        password = form.get("password")
+    # App envia como JSON
+    elif "application/json" in content_type:
+        body = await request.json()
+        username = body.get("username")
+        password = body.get("password")
+    else:
+        raise HTTPException(status_code=400, detail="Content-Type não suportado")
+
+    if not username or not password:
+        raise HTTPException(status_code=422, detail="username e password são obrigatórios")
+
+    user = db.query(models.User).filter(models.User.username == username).first()
+    if not user or not verify_password(password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Usuário ou senha inválidos")
 
     token = create_access_token(subject=str(user.id))
