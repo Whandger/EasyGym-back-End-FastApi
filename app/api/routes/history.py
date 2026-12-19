@@ -69,7 +69,7 @@ def update_training_record(
             nome_exercicio=ex.nomeExercicio,
             serie=ex.serie,
             repeticoes=ex.repeticoes,
-            peso=ex.peso,
+            peso=ex.peso or "",
             json_id=ex.jsonId,
         )
         for ex in data.exercicios

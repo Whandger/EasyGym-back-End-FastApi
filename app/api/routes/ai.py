@@ -17,10 +17,12 @@ from groq import Groq
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.rate_limit import rate_limit
 from app.db.database import get_db
 from app.db.models import User
 from app.schemas.dicas import DicasRequest
 from app.services.ai_data import (
+    TreinosNaoEncontradosError,
     alvos_sinergistas,
     calcular_carga_historica,
     carregar_historico,
@@ -84,7 +86,7 @@ def _carregar_guia() -> dict:
 
 def normalizar_sugestoes(sugestoes: list) -> list[dict]:
     """Garante que cada sugestão seja um dict no formato esperado pelo front."""
-    if not sugestoes:
+    if not sugestoes or not isinstance(sugestoes, list):
         return []
     normais = []
     for item in sugestoes:
@@ -101,10 +103,12 @@ def normalizar_sugestoes(sugestoes: list) -> list[dict]:
 
 def normalizar_evolucao(evolucao_list: list) -> list[dict]:
     """Converte evolução para o formato esperado pelo frontend."""
-    if not evolucao_list:
+    if not evolucao_list or not isinstance(evolucao_list, list):
         return []
     normais = []
     for item in evolucao_list:
+        if not isinstance(item, dict):
+            continue
         if "peso_inicial" in item and "peso_final" in item:
             normais.append({
                 "exercicio": item.get("exercicio", ""),
@@ -147,7 +151,7 @@ def normalizar_evolucao(evolucao_list: list) -> list[dict]:
 def normalizar_recomendacoes(recomendacoes: list) -> list[dict]:
     """Garante que cada recomendação tenha o formato esperado, com uma
     prioridade válida (default 'media' quando ausente ou inválida)."""
-    if not recomendacoes:
+    if not recomendacoes or not isinstance(recomendacoes, list):
         return []
     normais = []
     for item in recomendacoes:
@@ -175,9 +179,9 @@ def _chamar_groq_com_fallback(prompt: str) -> dict[str, Any]:
     """
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
-        raise PermissionError("Chave da Groq não configurada (variável de ambiente GROQ_API_KEY).")
+        raise PermissionError("Serviço de IA temporariamente indisponível.")
 
-    client = Groq(api_key=api_key)
+    client = Groq(api_key=api_key, timeout=30.0)
     ultimo_erro: Exception | None = None
 
     for model in MODELS:
@@ -196,6 +200,10 @@ def _chamar_groq_com_fallback(prompt: str) -> dict[str, Any]:
                 continue
 
             dica_json = json.loads(conteudo)
+            if not isinstance(dica_json, dict):
+                logger.warning("Modelo %s retornou JSON não-objeto, tentando próximo.", model)
+                continue
+
             logger.info("Modelo %s respondeu com sucesso.", model)
             return dica_json
 
@@ -213,7 +221,8 @@ def _chamar_groq_com_fallback(prompt: str) -> dict[str, Any]:
                 logger.warning("Modelo %s falhou (%s: %s), tentando próximo.", model, type(e).__name__, error_msg)
             continue
 
-    raise RuntimeError(f"Não foi possível gerar dica. Último erro: {ultimo_erro}")
+    logger.error("Todos os modelos Groq falharam. Último erro: %s", ultimo_erro)
+    raise RuntimeError("Não foi possível gerar a análise no momento. Tente novamente em instantes.")
 
 
 # ========== ENDPOINT PRINCIPAL ==========
@@ -226,7 +235,10 @@ def _chamar_groq_com_fallback(prompt: str) -> dict[str, Any]:
 # vários segundos). Como `def`, o FastAPI executa a função automaticamente
 # num threadpool, sem bloquear o resto da API.
 
-@router.post("/dicas")
+@router.post(
+    "/dicas",
+    dependencies=[Depends(rate_limit("ai_dicas", max_requests=10, window_seconds=300))],
+)
 def gerar_dicas(
     request: DicasRequest,
     db: Session = Depends(get_db),
@@ -244,10 +256,8 @@ def gerar_dicas(
             current_user.id, request.treino_ids, request.objetivo,
         )
 
-        # 1. Carregar dados do banco
+        # 1. Carregar dados do banco (isolados por owner_id)
         treinos = carregar_treinos(db, current_user.id, request.treino_ids)
-        if not treinos:
-            raise ValueError("Nenhum treino encontrado para os IDs fornecidos.")
         nomes_treinos = [t.nome for t in treinos]
 
         historico = carregar_historico(db, current_user.id, nomes_treinos)
@@ -278,10 +288,10 @@ def gerar_dicas(
 
         # 4. Preparar introdução
         if len(treinos_serializados) == 1:
-            intro_treinos = f"O usuário tem o seguinte treino: **{treinos_serializados[0]['nome']}**"
+            intro_treinos = f"O usuário tem o seguinte treino: {treinos_serializados[0]['nome']}"
         else:
             nomes = [t["nome"] for t in treinos_serializados]
-            intro_treinos = f"O usuário selecionou **{len(treinos_serializados)} treinos diferentes**: {', '.join(nomes)}"
+            intro_treinos = f"O usuário selecionou {len(treinos_serializados)} treinos diferentes: {', '.join(nomes)}"
 
         # 5. Construir prompt
         prompt = construir_prompt(
@@ -289,7 +299,7 @@ def gerar_dicas(
             evolucao_resumida,
             catalogo_texto,
             guia_texto,
-            "",
+            request.objetivo or "hipertrofia",
             intro_treinos,
         )
         logger.debug("Prompt construído (%d caracteres)", len(prompt))
@@ -298,12 +308,13 @@ def gerar_dicas(
         dica_json = _chamar_groq_com_fallback(prompt)
 
         if not dica_json.get("resumo"):
-            dica_json["resumo"] = treinos_serializados
+            dica_json["resumo"] = [
+                {"treino": t["nome"], "exercicios": t["exercicios"]}
+                for t in treinos_serializados
+            ]
 
         sugestoes = normalizar_sugestoes(dica_json.get("sugestoes_exercicios", []))
         if sugestoes:
-            # alvos_permitidos inclui o grupo do treino + sinergistas, para
-            # não rejeitar sugestões de músculos sinérgicos válidas.
             sugestoes = validar_sugestoes(sugestoes, catalogo_map, alvos_permitidos)
         dica_json["sugestoes_exercicios"] = sugestoes
 
@@ -313,21 +324,21 @@ def gerar_dicas(
         logger.info("Dica gerada com sucesso para usuário %s", current_user.id)
         return {"dica": dica_json}
 
+    except TreinosNaoEncontradosError as e:
+        logger.warning("Treinos não encontrados para usuário %s: %s", current_user.id, e)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except FileNotFoundError as e:
-        logger.error("Arquivo não encontrado: %s", e)
-        raise HTTPException(status_code=500, detail=f"Arquivo não encontrado: {e}")
+        logger.error("Arquivo interno não encontrado: %s", e)
+        raise HTTPException(status_code=500, detail="Recurso interno indisponível.")
     except PermissionError as e:
-        # Chave da Groq ausente é um erro de configuração do servidor, não do cliente.
         logger.error("Configuração da IA ausente: %s", e)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=503, detail="Serviço de IA temporariamente indisponível.")
     except ValueError as e:
         logger.warning("Requisição inválida: %s", e)
         raise HTTPException(status_code=400, detail=str(e))
     except RuntimeError as e:
-        # Todos os modelos falharam (rate limit, indisponibilidade, etc.) -
-        # é um problema temporário do provedor externo, não do nosso servidor.
         logger.error("Falha ao gerar dica via Groq: %s", e)
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
-    except Exception as e:
+    except Exception:
         logger.exception("Erro inesperado ao gerar dicas")
-        raise HTTPException(status_code=500, detail=f"Erro interno: {type(e).__name__} - {e}")
+        raise HTTPException(status_code=500, detail="Erro interno ao processar a análise.")
