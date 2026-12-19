@@ -1,12 +1,16 @@
-import os
-import json
 from collections import defaultdict, OrderedDict
+from datetime import datetime
+import re
+
 from sqlalchemy.orm import Session
+
 from app.db.models import Training, TrainingRecord
 from app.utils.exercicios import extrair_grupo_muscular, normalizar
 
-EXERCICIOS_PATH = os.path.join(os.path.dirname(__file__), "../../data/exercicios.json")
 CATALOGO_POR_GRUPO_MAX = 8
+MAX_HISTORICO_SESSOES = 30
+
+_FIRST_INT_RE = re.compile(r"\d+")
 
 # ==========================================================================
 # MAPEAMENTO DE SINERGISTAS (catálogo <-> guia_musculacao.json)
@@ -63,6 +67,50 @@ _SINERGISTA_PARA_ALVOS_CATALOGO = {
 }
 
 
+def _parse_float(value: str | float | int | None) -> float:
+    """Converte string numérica (aceitando vírgula decimal BR) com fallback seguro para 0.0."""
+    if value is None:
+        return 0.0
+    if isinstance(value, (int, float)):
+        return float(value)
+    cleaned = str(value).strip().replace(",", ".")
+    if not cleaned:
+        return 0.0
+    try:
+        parsed = float(cleaned)
+        return parsed if parsed >= 0 else 0.0
+    except ValueError:
+        return 0.0
+
+
+def _parse_int(value: str | int | None) -> int:
+    """Converte string de séries/repetições (ex.: '4', '8-12') com fallback seguro para 0."""
+    if value is None:
+        return 0
+    if isinstance(value, int):
+        return max(0, value)
+    cleaned = str(value).strip()
+    if not cleaned:
+        return 0
+    try:
+        return max(0, int(cleaned))
+    except ValueError:
+        match = _FIRST_INT_RE.search(cleaned)
+        return int(match.group(0)) if match else 0
+
+
+def _parse_record_datetime(data_str: str, hora_str: str | None = None) -> datetime:
+    """Interpreta datas no formato DD/MM/YYYY (ou YYYY-MM-DD) + HH:MM para ordenação cronológica real."""
+    hora = (hora_str or "00:00").strip()
+    for fmt in ("%d/%m/%Y %H:%M", "%Y-%m-%d %H:%M", "%d/%m/%Y", "%Y-%m-%d"):
+        candidate = f"{data_str.strip()} {hora}" if "%H" in fmt else data_str.strip()
+        try:
+            return datetime.strptime(candidate, fmt)
+        except ValueError:
+            continue
+    return datetime.min
+
+
 def grupos_guia_do_treino(alvos_do_treino: set) -> set:
     """Mapeia os músculos-alvo do treino (vocabulário do catálogo) para as
     chaves de grupos musculares usadas em guia_musculacao.json."""
@@ -90,28 +138,44 @@ def alvos_sinergistas(grupos_guia: set, guia_grupos_musculares: dict) -> set:
 # CARREGAMENTO E PROCESSAMENTO DE DADOS DO USUÁRIO
 # ==========================================================================
 
-def carregar_treinos(db: Session, owner_id: int, treino_ids: list):
-    treinos = db.query(Training).filter(
-        Training.id.in_(treino_ids),
-        Training.owner_id == owner_id
-    ).all()
+class TreinosNaoEncontradosError(Exception):
+    """Levantada quando nenhum dos treino_ids informados pertence ao usuário."""
+
+
+def carregar_treinos(db: Session, owner_id: int, treino_ids: list[int]):
+    treinos = (
+        db.query(Training)
+        .filter(Training.id.in_(treino_ids), Training.owner_id == owner_id)
+        .all()
+    )
     if not treinos:
-        raise Exception("Treinos não encontrados.")
+        raise TreinosNaoEncontradosError("Nenhum treino encontrado para os IDs fornecidos.")
     return treinos
 
-def carregar_historico(db: Session, owner_id: int, nomes_treinos: list):
-    registros = db.query(TrainingRecord).filter(
-        TrainingRecord.owner_id == owner_id,
-        TrainingRecord.nome.in_(nomes_treinos)
-    ).order_by(TrainingRecord.data.asc()).limit(10).all()
-    return registros
+
+def carregar_historico(db: Session, owner_id: int, nomes_treinos: list[str]):
+    registros = (
+        db.query(TrainingRecord)
+        .filter(
+            TrainingRecord.owner_id == owner_id,
+            TrainingRecord.nome.in_(nomes_treinos),
+        )
+        .all()
+    )
+    # Ordena cronologicamente de forma real (DD/MM/YYYY não ordena corretamente como texto no SQL)
+    # e mantém as sessões mais recentes em ordem ascendente (mais antiga -> mais recente).
+    registros.sort(key=lambda r: (_parse_record_datetime(r.data, r.hora), r.id))
+    return registros[-MAX_HISTORICO_SESSOES:]
+
 
 def calcular_carga_historica(registros: list) -> dict:
-    carga = {}
+    carga: dict[str, dict[str, float]] = {}
     for r in registros:
         for ex in r.exercicios:
             nome = ex.nome_exercicio
-            peso = float(ex.peso) if ex.peso else 0.0
+            peso = _parse_float(ex.peso)
+            if peso <= 0:
+                continue
             if nome not in carga:
                 carga[nome] = {"max": peso, "min": peso}
             else:
@@ -121,16 +185,17 @@ def calcular_carga_historica(registros: list) -> dict:
                     carga[nome]["min"] = peso
     return carga
 
+
 def serializar_treinos(treinos, carga_historica, catalogo):
     treinos_serializados = []
     for t in treinos:
         exercicios_list = []
         for ex in t.exercicios:
-            serie = int(ex.serie) if ex.serie else 0
-            rep = int(ex.repeticoes) if ex.repeticoes else 0
-            peso = float(ex.peso) if ex.peso else 0.0
+            serie = _parse_int(ex.serie)
+            rep = _parse_int(ex.repeticoes)
+            peso = _parse_float(ex.peso)
             grupo_info = extrair_grupo_muscular(ex.nome_exercicio, catalogo)
-            hist = carga_historica.get(ex.nome_exercicio, {"max": 0, "min": 0})
+            hist = carga_historica.get(ex.nome_exercicio, {"max": 0.0, "min": 0.0})
 
             exercicios_list.append({
                 "nome": ex.nome_exercicio,
@@ -145,9 +210,10 @@ def serializar_treinos(treinos, carga_historica, catalogo):
         treinos_serializados.append({
             "id": t.id,
             "nome": t.nome,
-            "exercicios": exercicios_list
+            "exercicios": exercicios_list,
         })
     return treinos_serializados
+
 
 def processar_evolucao(registros: list) -> dict:
     evolucao = defaultdict(lambda: {
@@ -157,14 +223,14 @@ def processar_evolucao(registros: list) -> dict:
         "peso_final": None,
         "sessoes": 0,
         "pesos": [],
-        "todas_cargas": []
+        "todas_cargas": [],
     })
     for r in registros:
         for ex in r.exercicios:
             nome = ex.nome_exercicio
             if not nome:
                 continue
-            peso = float(ex.peso) if ex.peso else 0.0
+            peso = _parse_float(ex.peso)
             data = r.data
 
             entry = evolucao[nome]
@@ -183,19 +249,25 @@ def processar_evolucao(registros: list) -> dict:
     for nome, dados in evolucao.items():
         if dados["peso_inicial"] is not None and dados["peso_final"] is not None:
             variacao_abs = dados["peso_final"] - dados["peso_inicial"]
-            variacao_pct = (variacao_abs / dados["peso_inicial"]) * 100 if dados["peso_inicial"] != 0 else 0
+            variacao_pct = (
+                (variacao_abs / dados["peso_inicial"]) * 100
+                if dados["peso_inicial"] != 0
+                else 0.0
+            )
         else:
-            variacao_abs = 0
-            variacao_pct = 0
+            variacao_abs = 0.0
+            variacao_pct = 0.0
 
         valores = dados["todas_cargas"]
         tendencia = "estável"
         if len(valores) >= 3:
             pesos = [v[1] for v in valores]
-            if all(pesos[i] <= pesos[i + 1] for i in range(len(pesos) - 1)):
+            if all(pesos[i] <= pesos[i + 1] for i in range(len(pesos) - 1)) and pesos[0] < pesos[-1]:
                 tendencia = "crescente"
-            elif all(pesos[i] >= pesos[i + 1] for i in range(len(pesos) - 1)):
+            elif all(pesos[i] >= pesos[i + 1] for i in range(len(pesos) - 1)) and pesos[0] > pesos[-1]:
                 tendencia = "decrescente"
+            elif pesos[0] == pesos[-1] and len(set(pesos)) == 1:
+                tendencia = "estável"
             else:
                 tendencia = "oscilante"
 
@@ -208,9 +280,10 @@ def processar_evolucao(registros: list) -> dict:
             "variacao_percentual": round(variacao_pct, 1),
             "sessoes": dados["sessoes"],
             "tendencia": tendencia,
-            "numero_registros": len(dados["todas_cargas"])
+            "numero_registros": len(dados["todas_cargas"]),
         }
     return resumo
+
 
 def extrair_grupos_e_alvos(treinos_serializados):
     grupos_envolvidos = list(OrderedDict.fromkeys(
@@ -228,7 +301,8 @@ def extrair_grupos_e_alvos(treinos_serializados):
                     alvos.add(norm)
     return grupos_envolvidos, alvos
 
-def filtrar_catalogo(catalogo, grupos_envolvidos, alvos_extra: set = None):
+
+def filtrar_catalogo(catalogo, grupos_envolvidos, alvos_extra: set | None = None):
     """Filtra o catálogo pelos grupos musculares já treinados.
 
     `alvos_extra` (opcional) é um conjunto adicional de termos de
@@ -261,5 +335,9 @@ def filtrar_catalogo(catalogo, grupos_envolvidos, alvos_extra: set = None):
             unicos.append(ex)
     return unicos
 
+
 def formatar_catalogo_texto(exercicios):
-    return [f"EXATO: {ex['nome']} ({ex.get('partesDoCorpo', [None])[0] or ex.get('musculoAlvo', [None])[0] or 'sem grupo'})" for ex in exercicios]
+    return [
+        f"EXATO: {ex['nome']} ({ex.get('partesDoCorpo', [None])[0] or ex.get('musculoAlvo', [None])[0] or 'sem grupo'})"
+        for ex in exercicios
+    ]
