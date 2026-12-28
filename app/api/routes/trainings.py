@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -32,7 +33,7 @@ def create_training(
 ):
     exists = db.query(models.Training).filter(
         models.Training.owner_id == current_user.id,
-        models.Training.nome.ilike(data.nome),
+        func.lower(models.Training.nome) == data.nome.lower(),
     ).first()
     if exists:
         raise HTTPException(status_code=400, detail="Já existe um treino com esse nome")
@@ -62,6 +63,15 @@ def update_training(
     current_user: models.User = Depends(get_current_user),
 ):
     training = _get_owned_training(db, training_id, current_user)
+
+    duplicate = db.query(models.Training).filter(
+        models.Training.owner_id == current_user.id,
+        models.Training.id != training_id,
+        func.lower(models.Training.nome) == data.nome.lower(),
+    ).first()
+    if duplicate:
+        raise HTTPException(status_code=400, detail="Já existe um treino com esse nome")
+
     training.nome = data.nome
 
     # substitui a lista de exercícios
